@@ -1,0 +1,139 @@
+﻿@model IEnumerable<SportSphere.ViewModels.TournamentApplicationListViewModel>
+
+@{
+    ViewData["Title"] = "Available Tournaments";
+}
+
+<h2 class="mb-2">Available Tournaments</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<p class="text-muted mb-4">
+    View tournaments currently accepting registrations for your club.
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        There are currently no tournaments open for registration.
+        Please check again later.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Tournament</th>
+                    <th>Sport</th>
+                    <th>Location</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Registration Deadline</th>
+                    <th>Application Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var tournament in Model)
+                {
+                    <tr>
+                        <td>@tournament.TournamentName</td>
+
+                        <td>@tournament.SportName</td>
+
+                        <td>@tournament.Location</td>
+
+                        <td>
+                            @tournament.StartDate.ToString("dd MMM yyyy")
+                        </td>
+
+                        <td>
+                            @tournament.EndDate.ToString("dd MMM yyyy")
+                        </td>
+
+                        <td>
+                            @tournament.RegistrationDeadline.ToString("dd MMM yyyy")
+                        </td>
+
+                        <td>
+                            @if (tournament.IsAlreadyRegistered)
+                            {
+                                <span class="badge bg-success">
+                                    Registered
+                                </span>
+                            }
+                            else if (tournament.ApplicationStatus == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+                            }
+                            else if (tournament.ApplicationStatus == "Rejected")
+                            {
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+                            }
+                            else if (tournament.ApplicationStatus == "Approved")
+                            {
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    Not Applied
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (tournament.IsAlreadyRegistered)
+                            {
+                                <span class="text-success">
+                                    Registration complete
+                                </span>
+                            }
+                            else if (tournament.ApplicationStatus == "Pending")
+                            {
+                                <span class="text-muted">
+                                    Awaiting Admin review
+                                </span>
+                            }
+                            else if (tournament.ApplicationStatus == "Approved")
+                            {
+                                <span class="text-success">Approved</span>
+                            }
+                            else
+                            {
+                                <a asp-action="Apply"
+                                   asp-route-tournamentId="@tournament.TournamentId"
+                                   class="btn btn-primary btn-sm">
+                                    Apply Now
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+}

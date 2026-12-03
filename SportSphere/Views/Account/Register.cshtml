@@ -1,0 +1,106 @@
+﻿@model SportSphere.ViewModels.RegisterViewModel
+
+@{
+	ViewData["Title"] = "Register";
+}
+
+<div class="continer mt-5">
+	<div class="row justify-content-center">
+		<div class="cl-md-6 col-lg-5">
+			<div class="card shadow">
+				<div class="card-body p-4">
+					<h2 class="text-center mb-4">Create Your Account</h2>
+
+					<form asp-controller="Account" asp-action="Register" method="post">
+						<div asp-validation-summary="ModelOnly" class="text-danger mb-3">
+
+						</div> 
+
+						<div class="mb-3" >
+							<label asp-for="Email" class="form-label">Email Address</label>
+							<input asp-for="Email" class="form-control" placeholder="Enter your email" autocomplete="email" />
+
+							<span asp-validation-for="Email" class="text-danger">
+							</span>
+						</div>
+						<div class="mb-3">
+							<label asp-for="Password"
+								   class="form-label">
+								Password
+							</label>
+
+							<input asp-for="Password"
+								   class="form-control"
+								   placeholder="Enter your password"
+								   autocomplete="new-password" />
+
+							<span asp-validation-for="Password"
+								  class="text-danger">
+							</span>
+						</div>
+
+						<div class="mb-3">
+							<label asp-for="ConfirmPassword"
+								   class="form-label">
+								Confirm Password
+							</label>
+
+							<input asp-for="ConfirmPassword"
+								   class="form-control"
+								   placeholder="Confirm your password"
+								   autocomplete="new-password" />
+
+							<span asp-validation-for="ConfirmPassword"
+								  class="text-danger">
+							</span>
+						</div>
+
+						<button type="submit"
+								class="btn btn-primary w-100">
+							Register
+						</button>
+					</form>
+
+
+
+					<div class="text-center my-3">
+						<span class="text-muted">OR</span>
+					</div>
+
+					<div class="d-grid">
+						<a asp-controller="Account"
+						   asp-action="MicrosoftLogin"
+						   class="btn btn-outline-dark">
+
+							<img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg"
+								 alt="Microsoft"
+								 width="20"
+								 height="20"
+								 class="me-2" />
+
+							Sign up with Microsoft
+						</a>
+					</div>
+
+
+					<div class="text-center mt-3">
+						<p>
+							Already have an account?
+							<a asp-controller="Account"
+							   asp-action="Login">
+								Login here
+							</a>
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- enables client side validation -->
+@section Scripts {
+	@{
+		await Html.RenderPartialAsync("_ValidationScriptsPartial");
+	}
+}

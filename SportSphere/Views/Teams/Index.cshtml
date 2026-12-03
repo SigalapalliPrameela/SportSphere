@@ -1,0 +1,74 @@
+﻿
+@model IEnumerable<SportSphere.Models.Team>
+
+@{
+    ViewData["Title"] = "Teams";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Teams</h2>
+        <p class="text-muted">
+            Explore teams and their clubs and sports.
+        </p>
+    </div>
+
+    @if (User.IsInRole("ClubManager"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Create New Team
+        </a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No teams are currently available.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Team Name</th>
+                    <th>Club</th>
+                    <th>Sport</th>
+                    <th>Status</th>
+
+                    @if (User.IsInRole("ClubManager"))
+                    {
+                        <th>Actions</th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var team in Model)
+                {
+                    <tr>
+                        <td>@team.Name</td>
+                        <td>@team.ClubSport.Club.Name</td>
+                        <td>@team.ClubSport.Sport.Name</td>
+                        <td>
+                            @(team.IsActive ? "Active" : "Inactive")
+                        </td>
+
+                        @if (User.IsInRole("ClubManager"))
+                        {
+                            <td>
+                                <a asp-action="Edit"
+                                   asp-route-id="@team.Id"
+                                   class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

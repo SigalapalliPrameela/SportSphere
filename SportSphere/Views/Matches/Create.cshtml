@@ -1,0 +1,133 @@
+﻿@model SportSphere.ViewModels.MatchFormViewModel
+
+@{
+    ViewData["Title"] = "Create Match";
+}
+
+<h1>Schedule a Match</h1>
+
+<form asp-controller="Matches" asp-action="Create" method="post">
+
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="TournamentId" class="form-label">Tournament</label>
+
+        <select asp-for="TournamentId"
+                asp-items="Model.AvailableTournaments"
+                class="form-select"
+                id="tournamentDropdown">
+            <option value="">-- Select Tournament --</option>
+        </select>
+
+        <span asp-validation-for="TournamentId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TeamAId" class="form-label">Team A</label>
+
+        <select asp-for="TeamAId"
+                asp-items="Model.AvailableTeams"
+                class="form-select"
+                id="teamADropdown">
+            <option value="">-- Select Team A --</option>
+        </select>
+
+        <span asp-validation-for="TeamAId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TeamBId" class="form-label">Team B</label>
+
+        <select asp-for="TeamBId"
+                asp-items="Model.AvailableTeamB"
+                class="form-select"
+                id="teamBDropdown">
+            <option value="">-- Select Team B --</option>
+        </select>
+
+        <span asp-validation-for="TeamBId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StartDateTime" class="form-label">Match Start</label>
+
+        <input asp-for="StartDateTime"
+               type="datetime-local"
+               class="form-control" />
+
+        <span asp-validation-for="StartDateTime" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EndDateTime" class="form-label">Match End</label>
+
+        <input asp-for="EndDateTime"
+               type="datetime-local"
+               class="form-control" />
+
+        <span asp-validation-for="EndDateTime" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Venue" class="form-label">Venue</label>
+
+        <input asp-for="Venue" class="form-control" />
+
+        <span asp-validation-for="Venue" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Schedule Match
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById("tournamentDropdown")
+            .addEventListener("change", async function () {
+
+                const tournamentId = this.value;
+
+                const teamA = document.getElementById("teamADropdown");
+                const teamB = document.getElementById("teamBDropdown");
+
+                teamA.innerHTML = '<option value="">-- Select Team A --</option>';
+                teamB.innerHTML = '<option value="">-- Select Team B --</option>';
+
+                if (!tournamentId) {
+                    return;
+                }
+
+                const response = await fetch(
+                    `/Matches/GetApprovedTeams?tournamentId=${encodeURIComponent(tournamentId)}`
+                );
+
+                if (!response.ok) {
+                    alert("Unable to load registered teams. Please try again.");
+                    return;
+                }
+
+                const teams = await response.json();
+
+                teams.forEach(team => {
+                    const optionA = new Option(team.name, team.id);
+                    const optionB = new Option(team.name, team.id);
+
+                    teamA.add(optionA);
+                    teamB.add(optionB);
+                });
+            });
+    </script>
+}

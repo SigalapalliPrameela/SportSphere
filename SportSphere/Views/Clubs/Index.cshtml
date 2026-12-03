@@ -1,0 +1,65 @@
+﻿@model IEnumerable<SportSphere.Models.Club>  // here we are telling that we will be receiving  list of Club objects
+
+
+@{
+    ViewData["Title"] = "Sports Clubs";
+}
+
+<h1>Sports Clubs</h1>
+@if(User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-controller="Clubs" asp-action="create" class="btn btn-primary"> Add New Club</a>
+    </p>
+
+}
+
+<p>Explore the clubs registered in SportSphere.</p>
+
+<table class="table">  <!-- we want to show our info in the form of table -->
+    <thead>
+        <tr>
+            <th>Club Name</th>
+            <th>Sport</th>
+            <th>City</th>
+            <th>Founded Year</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var club in Model) // loop iterate over every club object received from the controller
+        {
+            <tr>
+                <td>@club.Name</td>
+                <td>@(string.Join(", ", club.ClubSports.Select(cs => cs.Sport.Name)))</td>
+                <td>@club.City</td>
+                <td>@club.FoundedYear</td>
+                <td style=" display: flex; gap:10px">
+                    <!--this is the tag helper speicifically anchor tag helper -->
+                    <a asp-controller="Clubs"    
+                       asp-action="Details"
+                       asp-route-id="@club.Id">
+                        View Details
+                    </a>
+                
+                   @if(User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Clubs"
+                           asp-action="Edit"
+                           asp-route-id="@club.Id">
+                            Edit
+                        </a>
+
+                        <a asp-controller="Clubs"
+                           asp-action="Delete"
+                           asp-route-id="@club.Id">
+                            Delete
+                        </a>
+                    }
+
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

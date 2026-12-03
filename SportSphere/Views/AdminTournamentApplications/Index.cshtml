@@ -1,0 +1,123 @@
+﻿@model IEnumerable<SportSphere.ViewModels.AdminTournamentApplicationViewModel>
+
+@{
+    ViewData["Title"] = "Review Tournament Applications";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>Review Tournament Applications</h2>
+        <p class="text-muted">
+            Review applications submitted by ClubManagers
+            and decide which teams can participate.
+        </p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-striped align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Tournament</th>
+                        <th>Sport</th>
+                        <th>Team</th>
+                        <th>Club</th>
+                        <th>Applied By</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th style="min-width: 280px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var application in Model)
+                    {
+                        <tr>
+                            <td>@application.TournamentName</td>
+                            <td>@application.SportName</td>
+                            <td>@application.TeamName</td>
+                            <td>@application.ClubName</td>
+                            <td>@application.AppliedByUserName</td>
+                            <td>
+                                @application.AppliedOn.ToLocalTime().ToString("dd MMM yyyy")
+                            </td>
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    @application.Status
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-column gap-2">
+
+                                    <form asp-action="Approve"
+                                          asp-controller="AdminTournamentApplications"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@application.ApplicationId" />
+
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm w-100"
+                                                onclick="return confirm('Are you sure you want to approve this application?');">
+                                            Approve
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="Reject"
+                                          asp-controller="AdminTournamentApplications"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@application.ApplicationId" />
+
+                                        <textarea name="rejectionReason"
+                                          class="form-control form-control-sm"
+                                          rows="2"
+                                          maxlength="500"
+                                          placeholder="Enter rejection reason..."
+                                          required></textarea>
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm w-100 mt-2"
+                                                onclick="return confirm('Are you sure you want to reject this application?');">
+                                            Reject
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            There are currently no pending tournament applications.
+        </div>
+    }
+
+</div>

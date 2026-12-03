@@ -1,0 +1,119 @@
+﻿@model SportSphere.ViewModels.TeamFormViewModel
+
+@{
+    ViewData["Title"] = "Create Team";
+}
+
+<h2>Create Team</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"
+         role="alert">
+        @TempData["SuccessMessage"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+        </button>
+    </div>
+}
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name"
+                       class="form-label">Team Name</label>
+
+                <input asp-for="Name"
+                       class="form-control"
+                       placeholder="Enter team name" />
+
+                <span asp-validation-for="Name"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SelectedClubSport"
+                       class="form-label">
+                    @(User.IsInRole("Admin")
+                                        ? "Club and Sport"
+                                        : "Sport")
+                </label>
+
+                <select asp-for="SelectedClubSport"
+                        asp-items="Model.AvailableClubSports"
+                        class="form-select">
+
+                    <option value="">
+                        @(User.IsInRole("Admin")
+                                                ? "-- Select Club and Sport --"
+                                                : "-- Select Sport --")
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="SelectedClubSport"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GenderCategory"
+                       class="form-label">
+                    Gender Category
+                </label>
+
+                <select asp-for="GenderCategory"
+                        asp-items="Model.AvailableGenderCategories"
+                        class="form-select">
+
+                    <option value="0">-- Select Gender --</option>
+
+                </select>
+
+                <span asp-validation-for="GenderCategory"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AgeCategory"
+                       class="form-label">
+                    Age Category
+                </label>
+
+                <select asp-for="AgeCategory"
+                        asp-items="Model.AvailableAgeCategories"
+                        class="form-select">
+
+                    <option value="0">-- Select Age Category --</option>
+
+                </select>
+
+                <span asp-validation-for="AgeCategory"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create Team
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to Teams
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

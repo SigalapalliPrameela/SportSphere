@@ -1,0 +1,187 @@
+﻿@model IEnumerable<SportSphere.ViewModels.MatchListViewModel>
+
+@{
+    ViewData["Title"] = "My Assigned Matches";
+}
+
+<div class="container mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>My Assigned Matches</h2>
+            <p class="text-muted">
+                View the matches assigned to you as a MatchOfficial.
+            </p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You currently have no assigned matches.
+            Please check again later.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tournament</th>
+                            <th>Team A</th>
+                            <th>Team B</th>
+                            <th>Date & Time</th>
+                            <th>Venue</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var match = item.Match;
+
+                            bool isFootball =
+                            string.Equals(
+                            match.Tournament.Sport.NormalizedName,
+                            "FOOTBALL",
+                            StringComparison.OrdinalIgnoreCase);
+
+                            bool canScore =
+                            match.Status == SportSphere.Models.MatchStatus.Scheduled ||
+                            match.Status == SportSphere.Models.MatchStatus.InProgress;
+
+                            <tr>
+                                <td>@match.Tournament.Name</td>
+
+                                <td>@match.TeamA.Name</td>
+
+                                <td>@match.TeamB.Name</td>
+
+                                <td>
+                                    @match.StartDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                                    <br />
+                                    <small class="text-muted">
+                                        Ends: @match.EndDateTime.ToString("hh:mm tt")
+                                    </small>
+                                </td>
+
+                                <td>@match.Venue</td>
+
+                                <td>
+                                    @switch (match.Status)
+                                    {
+                                        case SportSphere.Models.MatchStatus.Scheduled:
+                                            <span class="badge bg-primary">Scheduled</span>
+                                            break;
+
+                                        case SportSphere.Models.MatchStatus.InProgress:
+                                            <span class="badge bg-warning text-dark">In Progress</span>
+                                            break;
+
+                                        case SportSphere.Models.MatchStatus.Completed:
+                                            <span class="badge bg-success">Completed</span>
+                                            break;
+
+                                        case SportSphere.Models.MatchStatus.Cancelled:
+                                            <span class="badge bg-danger">Cancelled</span>
+                                            break;
+                                    }
+                                </td>
+
+
+                                <td>
+                                    @if (isFootball &&
+                                                                match.Status == SportSphere.Models.MatchStatus.Scheduled)
+                                    {
+                                        <form asp-controller="MatchOfficial"
+                                              asp-action="StartMatch"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="matchId"
+                                                   value="@match.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+                                                <i class="bi bi-play-circle"></i>
+                                                Start Match
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (isFootball &&
+                                    match.Status == SportSphere.Models.MatchStatus.InProgress)
+                                    {
+                                        <a asp-controller="MatchOfficial"
+                                           asp-action="FootballScoring"
+                                           asp-route-matchId="@match.Id"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-activity"></i>
+                                            Open Scoring
+                                        </a>
+                                    }
+                                    else if (match.Status == SportSphere.Models.MatchStatus.Completed)
+                                    {
+                                        <span class="text-success">
+                                            Match Completed
+                                        </span>
+                                    }
+                                    else if (match.Status == SportSphere.Models.MatchStatus.Cancelled)
+                                    {
+                                        <span class="text-muted">
+                                            Match Cancelled
+                                        </span>
+                                    }
+                                    else if (!isFootball)
+                                    {
+                                        <span class="text-muted">
+                                            Coming soon
+                                        </span>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    }
+
+    <div class="mt-3">
+        <a asp-controller="Dashboard"
+           asp-action="MatchOfficialDashboard"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>

@@ -1,0 +1,149 @@
+﻿@model SportSphere.ViewModels.TournamentFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Tournament";
+}
+
+<h1>Edit Tournament</h1>
+
+<form asp-controller="Tournaments"
+      asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SportId" class="form-label">Sport</label>
+        <select asp-for="SportId"
+                asp-items="Model.AvailableSports"
+                class="form-select">
+            <option value="">-- Select Sport --</option>
+        </select>
+        <span asp-validation-for="SportId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control" />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" type="date" class="form-control" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" type="date" class="form-control" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="RegistrationDeadline" class="control-label">
+            Registration Deadline
+        </label>
+
+        <input asp-for="RegistrationDeadline"
+               type="date"
+               class="form-control" />
+
+        <span asp-validation-for="RegistrationDeadline"
+              class="text-danger"></span>
+    </div>
+
+
+    <div class="mb-3">
+        <label asp-for="GenderCategory" class="form-label">
+            Gender Category
+        </label>
+        <select asp-for="GenderCategory"
+                asp-items="Model.AvailableGenderCategories"
+                class="form-select">
+            <option value="">-- Select Gender Category --</option>
+        </select>
+        <span asp-validation-for="GenderCategory"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AgeCategory" class="form-label">
+            Age Category
+        </label>
+        <select asp-for="AgeCategory"
+                asp-items="Model.AvailableAgeCategories"
+                class="form-select">
+            <option value="">-- Select Age Category --</option>
+        </select>
+        <span asp-validation-for="AgeCategory"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EligibilityDate" class="form-label">
+            Eligibility Cut-off Date
+        </label>
+        <input asp-for="EligibilityDate"
+               type="date"
+               class="form-control" />
+        <span asp-validation-for="EligibilityDate"
+              class="text-danger"></span>
+        <small class="form-text text-muted">
+            Players' ages will be calculated on this date.
+        </small>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MinPlayers" class="form-label">
+            Minimum Squad Size
+        </label>
+        <input asp-for="MinPlayers"
+               type="number"
+               min="1"
+               max="100"
+               class="form-control" />
+        <span asp-validation-for="MinPlayers"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MaxPlayers" class="form-label">
+            Maximum Squad Size
+        </label>
+        <input asp-for="MaxPlayers"
+               type="number"
+               min="1"
+               max="100"
+               class="form-control" />
+        <span asp-validation-for="MaxPlayers"
+              class="text-danger"></span>
+    </div>
+
+
+    <button type="submit" class="btn btn-primary">
+        Update Tournament
+    </button>
+
+    <a asp-controller="Tournaments"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

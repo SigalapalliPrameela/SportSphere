@@ -1,0 +1,670 @@
+﻿@model SportSphere.ViewModels.FootballScoringViewModel
+
+@{
+    ViewData["Title"] = "Football Match Scoring";
+}
+
+<div class="container mt-4 mb-5">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+
+    <!-- Match Information -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <div class="text-center mb-4">
+                <span class="badge bg-primary mb-2">FOOTBALL</span>
+                <h2>Match Scoring</h2>
+                <h5 class="text-muted">@Model.TournamentName</h5>
+            </div>
+
+            <!-- Teams and Live Score -->
+            <div class="row align-items-center text-center g-3">
+
+                <!-- Team A -->
+                <div class="col-md-5">
+                    <div class="p-3 bg-light rounded h-100">
+                        <h4 class="mb-1">@Model.TeamAName</h4>
+                        <span class="text-muted">Team A</span>
+                    </div>
+                </div>
+
+                <!-- Live Score -->
+                <div class="col-md-2">
+                    <div class="bg-dark text-white rounded p-3 shadow-sm">
+                        <h2 class="mb-0 fw-bold">
+                            <span id="teamAScore">@Model.TeamAScore</span>
+                            :
+                            <span id="teamBScore">@Model.TeamBScore</span>
+                        </h2>
+                        <small>LIVE SCORE</small>
+                    </div>
+                </div>
+
+                <!-- Team B -->
+                <div class="col-md-5">
+                    <div class="p-3 bg-light rounded h-100">
+                        <h4 class="mb-1">@Model.TeamBName</h4>
+                        <span class="text-muted">Team B</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Football Match Event Timeline -->
+            <div class="card shadow-sm border-0 mt-4 mb-4">
+
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Match Timeline
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    @if (Model.Timeline.Any())
+                    {
+                        <div class="list-group list-group-flush">
+
+                            @foreach (var item in Model.Timeline)
+                            {
+                                <div class="list-group-item px-0">
+
+                                    <div class="d-flex justify-content-between align-items-center">
+
+                                        <div>
+                                            <strong>@item.EventName</strong>
+
+                                            <div class="text-muted small">
+                                                @item.PlayerName
+                                            </div>
+
+                                            <div class="text-muted small">
+                                                @item.TeamName
+                                            </div>
+                                        </div>
+
+                                        <span class="badge bg-secondary">
+                                            @item.EventTime
+                                        </span>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            No events have been recorded for this match yet.
+                        </p>
+                    }
+
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <strong>Venue:</strong> @Model.Venue
+                </div>
+
+                <div class="col-md-4 mb-2">
+                    <strong>Date:</strong>
+                    @Model.StartDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                </div>
+
+                <div class="col-md-4 mb-2">
+                    <strong>Status:</strong> @Model.Status
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+ @if (Model.Status == SportSphere.Models.MatchStatus.InProgress)
+{
+    <!-- Event Recording -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white py-3">
+            <h4 class="mb-0">Record Match Event</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="MatchOfficial"
+                  asp-action="RecordFootballEvent"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="MatchId"
+                       value="@Model.MatchId" />
+
+                <!-- Event Type -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Event Type
+                    </label>
+
+                    <select name="EventType"
+                            id="eventType"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Event</option>
+                        <option value="1">Goal</option>
+                        <option value="2">Own Goal</option>
+                        <option value="3">Yellow Card</option>
+                        <option value="4">Red Card</option>
+                        <option value="5">Substitution</option>
+
+                    </select>
+                </div>
+
+                <!-- Team -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Team
+                    </label>
+
+                    <select name="TeamId"
+                            id="teamId"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Team</option>
+
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Value">
+                                @team.Text
+                            </option>
+                        }
+
+                    </select>
+                </div>
+
+                <!-- Player -->
+                <div class="mb-3 event-fields" id="playerSection">
+
+                    <label class="form-label fw-semibold"
+                           id="playerLabel">
+                        Player
+                    </label>
+
+                    <select name="PlayerId"
+                            id="playerId"
+                            class="form-select">
+
+                        <option value="">Select Player</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Assist -->
+                <div class="mb-3 event-fields" id="assistSection">
+
+                    <label class="form-label fw-semibold">
+                        Assist Player (Optional)
+                    </label>
+
+                    <select name="AssistPlayerId"
+                            id="assistPlayerId"
+                            class="form-select">
+
+                        <option value="">No Assist</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Own Goal Beneficiary -->
+                <div class="mb-3 event-fields" id="beneficiarySection">
+
+                    <label class="form-label fw-semibold">
+                        Beneficiary Team
+                    </label>
+
+                    <select name="BeneficiaryTeamId"
+                            id="beneficiaryTeamId"
+                            class="form-select">
+
+                        <option value="">Select Beneficiary Team</option>
+
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Value">
+                                @team.Text
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <!-- Substitution -->
+                <div class="event-fields" id="substitutionSection">
+
+                    <hr />
+
+                    <h5 class="mb-3">Substitution Details</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Outgoing Player
+                        </label>
+
+                        <select name="OutgoingPlayerId"
+                                id="outgoingPlayerId"
+                                class="form-select">
+
+                            <option value="">Select Outgoing Player</option>
+
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Incoming Player
+                        </label>
+
+                        <select name="IncomingPlayerId"
+                                id="incomingPlayerId"
+                                class="form-select">
+
+                            <option value="">Select Incoming Player</option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Match Time -->
+                <hr />
+
+                <h5 class="mb-3">Match Time</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Period
+                    </label>
+
+                    <select name="Period"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Period</option>
+                        <option value="1">First Half</option>
+                        <option value="2">Second Half</option>
+                        <option value="3">Extra Time - First Half</option>
+                        <option value="4">Extra Time - Second Half</option>
+
+                    </select>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">
+                            Period Minute
+                        </label>
+
+                        <input type="number"
+                               name="PeriodMinute"
+                               class="form-control"
+                               min="1"
+                               max="45"
+                               required />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">
+                            Added Time (Optional)
+                        </label>
+
+                        <input type="number"
+                               name="AddedTimeMinute"
+                               class="form-control"
+                               min="1"
+                               max="30" />
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Record Event
+                    </button>
+
+                    <a asp-action="MyAssignedMatches"
+                       class="btn btn-outline-secondary">
+                        Back to Matches
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+    }
+    else
+    {
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Start this match before recording events.
+        </div>
+    }
+</div>
+
+
+@if (Model.Status == SportSphere.Models.MatchStatus.InProgress)
+{
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body">
+
+            <h5 class="text-danger">
+                <i class="bi bi-flag-fill me-2"></i>
+                Complete Match
+            </h5>
+
+            <p class="text-muted">
+                Review the final score and recorded events before
+                completing this match.
+            </p>
+
+            <div class="alert alert-warning">
+                <strong>Current Score:</strong>
+                @Model.TeamAScore : @Model.TeamBScore
+
+                <br />
+
+                Completing the match will finalize its result.
+                Further event recording will no longer be permitted.
+            </div>
+
+            <form asp-controller="MatchOfficial"
+                  asp-action="CompleteMatch"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to complete this match? The result will be finalized.');">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="matchId"
+                       value="@Model.MatchId" />
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Complete Match
+                </button>
+
+                <a asp-action="MyAssignedMatches"
+                   class="btn btn-outline-secondary ms-2">
+                    Back to Matches
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const eventType = document.getElementById("eventType");
+            const teamId = document.getElementById("teamId");
+
+            const playerSection = document.getElementById("playerSection");
+            const assistSection = document.getElementById("assistSection");
+            const beneficiarySection = document.getElementById("beneficiarySection");
+            const substitutionSection = document.getElementById("substitutionSection");
+
+            const playerId = document.getElementById("playerId");
+            const assistPlayerId = document.getElementById("assistPlayerId");
+            const beneficiaryTeamId = document.getElementById("beneficiaryTeamId");
+            const outgoingPlayerId = document.getElementById("outgoingPlayerId");
+            const incomingPlayerId = document.getElementById("incomingPlayerId");
+
+            // Player information supplied by the server.
+            const players = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                            Model.Players.Select(p => new
+                            {
+                                    playerId = p.PlayerId,
+                                    playerName = p.PlayerName,
+                                    teamId = p.TeamId
+                            })));
+
+        function hideAllEventFields() {
+            playerSection.style.display = "none";
+            assistSection.style.display = "none";
+            beneficiarySection.style.display = "none";
+            substitutionSection.style.display = "none";
+        }
+
+            function fillPlayerDropdown(dropdown, selectedTeamId, placeholder) {
+
+                dropdown.innerHTML = "";
+
+                const defaultOption = document.createElement("option");
+                defaultOption.value = "";
+                defaultOption.textContent = placeholder;
+
+                dropdown.appendChild(defaultOption);
+
+                const filteredPlayers = players.filter(p =>
+                    p.teamId.toString() === selectedTeamId
+                );
+
+                filteredPlayers.forEach(function (player) {
+
+                    const option = document.createElement("option");
+
+                    option.value = player.playerId;
+                    option.textContent = player.playerName;
+
+                    dropdown.appendChild(option);
+                });
+            }
+
+            function updatePlayerDropdowns() {
+
+                const selectedTeamId = teamId.value;
+
+                fillPlayerDropdown(
+                    playerId,
+                    selectedTeamId,
+                    "Select Player"
+                );
+
+                fillPlayerDropdown(
+                    assistPlayerId,
+                    selectedTeamId,
+                    "No Assist"
+                );
+
+                fillPlayerDropdown(
+                    outgoingPlayerId,
+                    selectedTeamId,
+                    "Select Outgoing Player"
+                );
+
+                fillPlayerDropdown(
+                    incomingPlayerId,
+                    selectedTeamId,
+                    "Select Incoming Player"
+                );
+            }
+
+            function updateEventFields() {
+
+                hideAllEventFields();
+
+                const selectedEvent = eventType.value;
+
+                if (selectedEvent === "1") {
+                    // Goal
+                    playerSection.style.display = "block";
+                    assistSection.style.display = "block";
+                }
+                else if (selectedEvent === "2") {
+                    // Own Goal
+                    playerSection.style.display = "block";
+                    beneficiarySection.style.display = "block";
+                }
+                else if (selectedEvent === "3" || selectedEvent === "4") {
+                    // Yellow Card or Red Card
+                    playerSection.style.display = "block";
+                }
+                else if (selectedEvent === "5") {
+                    // Substitution
+                    substitutionSection.style.display = "block";
+                }
+            }
+
+            function updateBeneficiaryTeam() {
+
+                const selectedTeam = teamId.value;
+
+                Array.from(beneficiaryTeamId.options).forEach(option => {
+
+                    if (option.value === "") {
+                        option.hidden = false;
+                    }
+                    else {
+                        option.hidden = option.value === selectedTeam;
+                    }
+
+                });
+
+                beneficiaryTeamId.value = "";
+            }
+
+            eventType.addEventListener("change", updateEventFields);
+
+            teamId.addEventListener("change", function () {
+                updatePlayerDropdowns();
+                updateBeneficiaryTeam();
+            });
+
+            updateEventFields();
+            updatePlayerDropdowns();
+            updateBeneficiaryTeam();
+
+        });
+
+
+        // Connect to the Match Scoring SignalR Hub.
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/hubs/match-scoring")
+            .withAutomaticReconnect()
+            .build();
+
+       // Listen for updated scores from the server.
+        connection.on("ReceiveScoreUpdate", function (data) {
+
+            // Ignore updates belonging to another match.
+            if (data.matchId !== @Model.MatchId) {
+                return;
+            }
+
+            document.getElementById("teamAScore").textContent =
+                data.teamAScore;
+
+            document.getElementById("teamBScore").textContent =
+                data.teamBScore;
+
+            console.log("Live score updated:", data);
+        });
+
+        // Join the current match's SignalR group.
+        async function connectToMatch() {
+            try {
+                await connection.start();
+
+                await connection.invoke(
+                    "JoinMatch",
+                    @Model.MatchId
+                );
+
+                console.log("Connected to match scoring updates.");
+            }
+            catch (error) {
+                console.error("SignalR connection error:", error);
+            }
+        }
+
+        // Rejoin the match group after automatic reconnection.
+        connection.onreconnected(async function () {
+            try {
+                await connection.invoke(
+                    "JoinMatch",
+                    @Model.MatchId
+                );
+
+                console.log("Reconnected to match scoring updates.");
+            }
+            catch (error) {
+                console.error("Unable to rejoin match group:", error);
+            }
+        });
+
+        // Start the connection.
+        connectToMatch();
+
+        // Leave the group when the page is being unloaded.
+        window.addEventListener("beforeunload", function () {
+            if (connection.state === signalR.HubConnectionState.Connected) {
+                connection.invoke("LeaveMatch", @Model.MatchId);
+            }
+        });
+
+
+    </script>
+}

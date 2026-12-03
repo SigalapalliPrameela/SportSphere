@@ -1,0 +1,89 @@
+﻿@model SportSphere.ViewModels.TransferPlayerViewModel
+
+@{
+    ViewData["Title"] = "Transfer Player";
+}
+
+<div class="mb-4">
+    <h1>Transfer Player</h1>
+    <p class="text-muted">
+        Move a player from their current team to another team in your club.
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Player</label>
+                    <input value="@Model.PlayerName"
+                           class="form-control"
+                           readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Current Team</label>
+                    <input value="@Model.CurrentTeamName"
+                           class="form-control"
+                           readonly />
+                </div>
+
+                <form asp-action="Transfer" asp-route-playerId="@Model.PlayerId"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewTeamId"
+                               class="form-label">
+                            Destination Team
+                        </label>
+
+                        <select asp-for="NewTeamId"
+                                asp-items="Model.AvailableTeams"
+                                class="form-select">
+                            <option value="">-- Select Destination Team --</option>
+                        </select>
+
+                        <span asp-validation-for="NewTeamId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="JoinedOn"
+                               class="form-label">
+                            Joining Date
+                        </label>
+
+                        <input asp-for="JoinedOn"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="JoinedOn"
+                              class="text-danger"></span>
+                    </div>
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Transfer Player
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

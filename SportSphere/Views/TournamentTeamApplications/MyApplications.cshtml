@@ -1,0 +1,99 @@
+﻿@model IEnumerable<SportSphere.ViewModels.MyTournamentApplicationViewModel>
+
+@{
+    ViewData["Title"] = "My Tournament Applications";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>My Tournament Applications</h2>
+            <p class="text-muted mb-0">
+                Track the application status of your club's teams.
+            </p>
+        </div>
+
+        <a asp-controller="TournamentTeamApplications"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+            Browse Tournaments
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Tournament</th>
+                        <th>Team</th>
+                        <th>Sport</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Reviewed On</th>
+                        <th>Admin Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var application in Model)
+                    {
+                        <tr>
+                            <td>@application.TournamentName</td>
+                            <td>@application.TeamName</td>
+                            <td>@application.SportName</td>
+                            <td>@application.AppliedOn.ToLocalTime().ToString("dd MMM yyyy")</td>
+
+                            <td>
+                                @if (application.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                }
+                                else if (application.Status == "Approved")
+                                {
+                                    <span class="badge bg-success">Approved</span>
+                                }
+                                else if (application.Status == "Rejected")
+                                {
+                                    <span class="badge bg-danger">Rejected</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @application.Status
+                                    </span>
+                                }
+                        </td>
+
+                        <td>
+                            @(application.ReviewedOn?.ToLocalTime().ToString("dd MMM yyyy") ?? "Not reviewed")
+                        </td>
+
+                        <td>
+                            @(string.IsNullOrWhiteSpace(application.RejectionReason)
+                                                    ? "—"
+                                                    : application.RejectionReason)
+                    </td>
+                </tr>
+                                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            You haven't submitted any tournament applications yet.
+        </div>
+    }
+
+</div>

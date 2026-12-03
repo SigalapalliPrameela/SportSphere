@@ -1,0 +1,103 @@
+﻿@model SportSphere.ViewModels.MatchOfficialAssignmentViewModel
+
+@{
+    ViewData["Title"] = "Assign Match Official";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+                    <h3 class="mb-0">Assign Match Official</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            Match Details
+                        </label>
+
+                        <div class="form-control bg-light">
+                            @Model.MatchDetails
+                        </div>
+                    </div>
+
+                    <form asp-controller="MatchOfficialAssignments"
+                          asp-action="Assign"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="MatchId" />
+
+                        <div class="mb-3">
+
+                            <label asp-for="OfficialUserId"
+                                   class="form-label fw-bold">
+                                Select MatchOfficial
+                            </label>
+
+                            <select asp-for="OfficialUserId"
+                                    asp-items="Model.AvailableOfficials"
+                                    class="form-select">
+
+                                <option value="">
+                                    -- Select an Official --
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="OfficialUserId"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        @if (!Model.AvailableOfficials.Any())
+                        {
+                            <div class="alert alert-warning">
+                                No activated MatchOfficial accounts
+                                are currently available.
+                            </div>
+                        }
+
+                        <div class="d-flex gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    disabled="@(!Model.AvailableOfficials.Any())">
+                                Assign Official
+                            </button>
+
+                            <a asp-controller="Matches"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

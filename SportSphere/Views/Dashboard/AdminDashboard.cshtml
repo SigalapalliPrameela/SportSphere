@@ -1,0 +1,154 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="ss-dashboard">
+
+    <!-- Welcome Section -->
+    <section class="ss-dashboard-welcome">
+        <div>
+            <span class="ss-eyebrow">ADMINISTRATION</span>
+            <h1>Welcome to SportSphere</h1>
+            <p>
+                Manage clubs, players, teams and competitions
+                from one central workspace.
+            </p>
+        </div>
+
+        <div class="ss-welcome-mark">
+            SS
+        </div>
+    </section>
+
+    <!-- Dashboard Heading -->
+    <section class="ss-dashboard-section">
+        <div class="ss-section-heading">
+            <div>
+                <h2>Platform Management</h2>
+                <p>Access the key areas of your sports management platform.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Clubs -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">C</div>
+                    <h3>Club Management</h3>
+                    <p>
+                        View registered clubs and manage club information.
+                    </p>
+                    <a asp-controller="Clubs"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Clubs <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Players -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">P</div>
+                    <h3>Player Management</h3>
+                    <p>
+                        View player records and manage player registrations.
+                    </p>
+                    <a asp-controller="Players"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Players <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sports -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">S</div>
+                    <h3>Sports Management</h3>
+                    <p>
+                        Manage the sports available across SportSphere.
+                    </p>
+                    <a asp-controller="Sports"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Sports <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tournaments -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">T</div>
+                    <h3>Tournament Management</h3>
+                    <p>
+                        Organize and manage sports tournaments.
+                    </p>
+                    <a asp-controller="Tournaments"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Tournaments <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Matches -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">M</div>
+                    <h3>Match Management</h3>
+                    <p>
+                        Manage match schedules and match records.
+                    </p>
+                    <a asp-controller="Matches"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Matches <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Teams -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">TM</div>
+                    <h3>Team Management</h3>
+                    <p>
+                        View teams and manage player-team registrations.
+                    </p>
+                    <a asp-controller="Teams"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Teams <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Application Review -->
+    <section class="ss-dashboard-section">
+        <div class="ss-review-panel">
+            <div>
+                <span class="ss-eyebrow">ADMIN REVIEW</span>
+                <h2>Club Manager Applications</h2>
+                <p>
+                    Review applications submitted by users who want
+                    to become club managers.
+                </p>
+            </div>
+
+            <a asp-controller="AdminClubManagerApplications"
+               asp-action="Index"
+               class="ss-primary-btn">
+                Review Applications
+                <span>→</span>
+            </a>
+        </div>
+    </section>
+
+</div>

@@ -1,0 +1,70 @@
+﻿@model SportSphere.ViewModels.TournamentTeamApplicationFormViewModel
+
+@{
+    ViewData["Title"] = "Apply for Tournament";
+}
+
+<h2>Apply for Tournament</h2>
+
+<p class="text-muted">
+    Select one eligible team from your club to apply.
+</p>
+
+<div class="card shadow-sm mt-3" style="max-width: 650px;">
+    <div class="card-body">
+
+        <h5 class="card-title">@Model.TournamentName</h5>
+
+        <p class="mb-3">
+            <strong>Sport:</strong> @Model.SportName
+        </p>
+
+        <form asp-action="Apply" method="post">
+
+            <input type="hidden" asp-for="TournamentId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SelectedTeamId" class="form-label">
+                    Select Your Team
+                </label>
+
+                <select asp-for="SelectedTeamId"
+                        asp-items="Model.EligibleTeams"
+                        class="form-select">
+                    <option value="">-- Select a Team --</option>
+                </select>
+
+                <span asp-validation-for="SelectedTeamId"
+                      class="text-danger">
+                </span>
+            </div>
+
+            @if (!Model.EligibleTeams.Any())
+            {
+                <div class="alert alert-warning">
+                    Your club has no active team eligible for this tournament.
+                </div>
+            }
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    disabled="@(!Model.EligibleTeams.Any())">
+                Submit Application
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary ms-2">
+                Cancel
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

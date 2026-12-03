@@ -1,0 +1,21 @@
+﻿@model SportSphere.Models.Club   // here we recieved only one club unlike in index where we received list of clubs
+
+
+@{
+    ViewData["Title"] = "Club Details";  // here we are setting page title to Club Details
+}
+
+<h1>Club Details</h1>
+
+<div>
+    <h3>@Model.Name</h3> <!-- here Model represents individual club received by Details action-->
+
+    <p><strong>Club ID:</strong> @Model.Id</p>
+    @string.Join(", ", Model.ClubSports.Select(cs => cs.Sport.Name))    
+    <p><strong>City:</strong> @Model.City</p>
+    <p><strong>Founded Year:</strong> @Model.FoundedYear</p>
+</div>
+
+<a asp-controller="Clubs" asp-action="Index">
+    Back to Clubs
+</a>

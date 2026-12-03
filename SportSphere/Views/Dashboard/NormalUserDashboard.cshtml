@@ -1,0 +1,155 @@
+﻿@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<div class="ss-dashboard">
+
+    <!-- Welcome Section -->
+    <section class="ss-dashboard-welcome">
+        <div>
+            <span class="ss-eyebrow">SPORTSPHERE COMMUNITY</span>
+            <h1>Welcome to SportSphere</h1>
+            <p>
+                Explore sports, discover clubs, follow competitions
+                and stay connected with the sporting community.
+            </p>
+        </div>
+
+        <div class="ss-welcome-mark">
+            SS
+        </div>
+    </section>
+
+    <!-- Explore Section -->
+    <section class="ss-dashboard-section">
+
+        <div class="ss-section-heading">
+            <h2>Explore SportSphere</h2>
+            <p>Discover the different areas of our sports platform.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Clubs -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">C</div>
+                    <h3>Explore Clubs</h3>
+                    <p>
+                        Discover registered sports clubs and
+                        learn more about them.
+                    </p>
+                    <a asp-controller="Clubs"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        Explore Clubs <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sports -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">S</div>
+                    <h3>Explore Sports</h3>
+                    <p>
+                        Browse the sports available on SportSphere.
+                    </p>
+                    <a asp-controller="Sports"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        Explore Sports <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Players -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">P</div>
+                    <h3>Players</h3>
+                    <p>
+                        Browse player information and sporting profiles.
+                    </p>
+                    <a asp-controller="Players"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Players <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tournaments -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">T</div>
+                    <h3>Tournaments</h3>
+                    <p>
+                        Discover tournaments and follow competitions.
+                    </p>
+                    <a asp-controller="Tournaments"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        Explore Tournaments <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Teams -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">TM</div>
+                    <h3>Teams</h3>
+                    <p>
+                        Explore teams and their player rosters.
+                    </p>
+                    <a asp-controller="Teams"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        Explore Teams <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Applications -->
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">A</div>
+                    <h3>My Applications</h3>
+                    <p>
+                        Track your club manager application status
+                        and review your submitted requests.
+                    </p>
+                    <a asp-controller="ClubManagerApplications"
+                       asp-action="MyApplications"
+                       class="ss-card-link">
+                        View Applications <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Application Information -->
+    <section class="ss-dashboard-section">
+        <div class="ss-review-panel">
+            <div>
+                <span class="ss-eyebrow">GROW WITH SPORTSPHERE</span>
+                <h2>Interested in managing a club?</h2>
+                <p>
+                    Submit an application to become a club manager
+                    and take part in managing sports activities.
+                </p>
+            </div>
+
+            <a asp-controller="ClubManagerApplications"
+               asp-action="Create"
+               class="ss-primary-btn">
+                Apply Now
+                <span>→</span>
+            </a>
+        </div>
+    </section>
+
+</div>

@@ -1,0 +1,689 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - SportSphere</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SportSphere.styles.css" asp-append-version="true" />
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg ss-navbar">
+            <div class="container-xl">
+
+                <!-- Application Brand -->
+                <a class="navbar-brand ss-brand"
+                   asp-controller="@(User.Identity?.IsAuthenticated == true ? "Dashboard" : "Home")"
+                   asp-action="Index">
+                    <span class="ss-brand-icon">SS</span>
+                    <span>SportSphere</span>
+                </a>
+
+                <!-- Mobile Navigation Toggle -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+
+                    <!-- Main Navigation -->
+
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                        <li class="nav-item">
+                            <a class="nav-link ss-nav-link"
+                               asp-controller="Home"
+                               asp-action="Privacy">
+                                Privacy
+                            </a>
+                        </li>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link ss-nav-link"
+                                   asp-controller="Clubs"
+                                   asp-action="Index">
+                                    Clubs
+                                </a>
+                            </li>
+
+                            <!-- Players -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle ss-nav-link"
+                                   href="#"
+                                   id="playersDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Players
+                                </a>
+
+                                <ul class="dropdown-menu ss-dropdown"
+                                    aria-labelledby="playersDropdown">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Players"
+                                           asp-action="Index">
+                                            All Players
+                                        </a>
+                                    </li>
+
+                                    @if (User.IsInRole("ClubManager"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Players"
+                                               asp-action="MyClubPlayers">
+                                                My Club Players
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+
+
+                            <!-- Competitions -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle ss-nav-link"
+                                   href="#"
+                                   id="competitionsDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Competitions
+                                </a>
+
+                                <ul class="dropdown-menu ss-dropdown"
+                                    aria-labelledby="competitionsDropdown">
+
+                                    <!-- Everyone can view tournaments -->
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Tournaments"
+                                           asp-action="Index">
+                                            Tournaments
+                                        </a>
+                                    </li>
+
+                                    <!-- ClubManager options -->
+                                    @if (User.IsInRole("ClubManager"))
+                                    {
+                                        @* <li><hr class="dropdown-divider" /></li> *@
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="TournamentTeamApplications"
+                                               asp-action="Index">
+                                                Available Tournaments
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="TournamentTeamApplications"
+                                               asp-action="MyApplications">
+                                                My Tournament Applications
+                                            </a>
+                                        </li>
+                                    }
+
+                                    <!-- Admin options -->
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        @* <li><hr class="dropdown-divider" /></li> *@
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="AdminTournamentApplications"
+                                               asp-action="Index">
+                                                Review Applications
+                                            </a>
+                                        </li>
+                                    }
+
+                                    <!-- Everyone can view matches -->
+                                    @* <li><hr class="dropdown-divider" /></li> *@
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Matches"
+                                           asp-action="Index">
+                                            Matches
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+
+
+                            <!-- Teams -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle ss-nav-link"
+                                   href="#"
+                                   id="teamsDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Teams
+                                </a>
+
+                                <ul class="dropdown-menu ss-dropdown"
+                                    aria-labelledby="teamsDropdown">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Teams"
+                                           asp-action="Index">
+                                            All Teams
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="TeamPlayers"
+                                           asp-action="Index">
+                                            Team Roster
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <!-- Admin Management -->
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle ss-nav-link"
+                                       href="#"
+                                       id="managementDropdown"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        Management
+                                    </a>
+
+                                    <ul class="dropdown-menu ss-dropdown"
+                                        aria-labelledby="managementDropdown">
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Clubs"
+                                               asp-action="Create">
+                                                Create Club
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Tournaments"
+                                               asp-action="Create">
+                                                Create Tournament
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Matches"
+                                               asp-action="Create">
+                                                Create Match
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="MatchOfficialManagement"
+                                               asp-action="Create">
+                                                Create Match Official
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="AdminClubManagerApplications"
+                                               asp-action="Index">
+                                                ClubManager Applications
+                                            </a>
+                                        </li>
+
+                                        @* <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Teams"
+                                               asp-action="Create">
+                                                Create Team
+                                            </a>
+                                        </li> *@
+
+                                        @* <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="TeamPlayers"
+                                               asp-action="Create">
+                                                Register Player to Team
+                                            </a>
+                                        </li> *@
+                                    </ul>
+                                </li>
+                            }
+
+                            <!-- Club Manager Management -->
+                            @if (User.IsInRole("ClubManager"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle ss-nav-link"
+                                       href="#"
+                                       id="clubManagerManagementDropdown"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        Club Management
+                                    </a>
+
+                                    <ul class="dropdown-menu ss-dropdown"
+                                        aria-labelledby="clubManagerManagementDropdown">
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Teams"
+                                               asp-action="Create">
+                                                Create Team
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="TeamPlayers"
+                                               asp-action="Create">
+                                                Register Player to Team
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole("NormalUser") &&
+                                                    !User.IsInRole("ClubManager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link ss-nav-link"
+                                       asp-controller="ClubManagerApplications"
+                                       asp-action="MyApplications">
+                                        My Applications
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+
+                    <!-- User Account Section -->
+                    <ul class="navbar-nav align-items-lg-center">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown me-3">
+
+                                <button class="btn btn-link nav-link position-relative"
+                                        id="notificationDropdown"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        aria-label="Notifications">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         width="21"
+                                         height="21"
+                                         viewBox="0 0 16 16"
+                                         fill="currentColor"
+                                         aria-hidden="true">
+                                        <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7a5.002 5.002 0 0 0-4.005-4.901z" />
+                                    </svg>
+
+                                    <span id="notificationUnreadCount"
+                                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                          style="display: none;">
+                                        0
+                                    </span>
+
+                                </button>
+
+                                <ul class="dropdown-menu dropdown-menu-end shadow"
+                                    aria-labelledby="notificationDropdown"
+                                    id="notificationList"
+                                    style="width: 350px; max-height: 420px; overflow-y: auto;">
+
+                                    <li class="dropdown-header d-flex justify-content-between align-items-center">
+                                        <strong>Notifications</strong>
+                                        <span class="text-muted small" id="notificationHeaderCount">
+                                            0 unread
+                                        </span>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li id="notificationItems">
+                                        <div class="text-center text-muted p-3">
+                                            No notifications yet.
+                                        </div>
+                                    </li>
+
+                                </ul>
+                                <form id="notificationAntiforgeryForm"
+                                      method="post"
+                                      class="d-none">
+                                    @Html.AntiForgeryToken()
+                                </form>
+                            </li>
+                        }
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <div class="ss-user-area">
+
+                                    <span class="ss-user-avatar">
+                                        SS
+                                    </span>
+
+                                    <div class="ss-user-details">
+                                        <span class="ss-user-name">
+                                            @User.Identity.Name
+                                        </span>
+
+                                        <span class="ss-user-role">
+                                            @if (User.IsInRole("Admin"))
+                                            {
+                                                @:Administrator
+                                            }
+                                            else if (User.IsInRole("ClubManager"))
+                                            {
+                                                @:Club Manager
+                                            }
+                                            else if (User.IsInRole("MatchOfficial"))
+                                            {
+                                                @:Match Official
+                                            }
+                                            else if(User.IsInRole("NormalUser"))
+                                            {
+                                                @:Normal User
+                                            }
+                                            else
+                                            {
+                                                @:User
+                                            }
+                                        </span>
+                                    </div>
+
+                                    <form asp-controller="Account"
+                                          asp-action="Logout"
+                                          method="post"
+                                          class="ss-logout-form">
+
+                                        <button type="submit"
+                                                class="ss-logout-btn">
+                                            Logout
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link ss-nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link ss-nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Register">
+                                    Register
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Page Content -->
+    <main role="main" class="container-xl ss-main">
+        @RenderBody()
+    </main>
+
+    <!-- Application Footer -->
+    <footer class="ss-footer">
+        <div class="container-xl">
+            <div class="ss-footer-content">
+                <span>&copy; 2026 SportSphere. All rights reserved.</span>
+
+                <a asp-controller="Home"
+                   asp-action="Privacy">
+                    Privacy Policy
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <script>
+            const notificationCountElement =
+                document.getElementById("notificationUnreadCount");
+
+            const notificationHeaderCount =
+                document.getElementById("notificationHeaderCount");
+
+            const notificationItems =
+                document.getElementById("notificationItems");
+
+            // Update unread count
+            async function loadUnreadCount() {
+                try {
+                    const response = await fetch("/Notifications/UnreadCount");
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load unread count.");
+                    }
+
+                    const data = await response.json();
+                    const count = data.count;
+
+                    notificationCountElement.textContent = count;
+                    notificationHeaderCount.textContent = `${count} unread`;
+
+                    notificationCountElement.style.display =
+                        count > 0 ? "inline-block" : "none";
+                }
+                catch (error) {
+                    console.error("Unread count error:", error);
+                }
+            }
+
+            // Load latest notifications
+            async function loadRecentNotifications() {
+                try {
+                    const response = await fetch("/Notifications/Recent");
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load notifications.");
+                    }
+
+                    const notifications = await response.json();
+
+                    notificationItems.replaceChildren();
+
+                    if (notifications.length === 0) {
+                        const emptyMessage = document.createElement("div");
+                        emptyMessage.className =
+                            "text-center text-muted p-3";
+                        emptyMessage.textContent = "No notifications yet.";
+
+                        notificationItems.appendChild(emptyMessage);
+                        return;
+                    }
+
+                    notifications.forEach(notification => {
+
+                        const item = document.createElement("div");
+
+                        item.className =
+                            "dropdown-item text-wrap py-3";
+
+                        if (!notification.isRead) {
+                            item.classList.add("bg-light");
+                        }
+
+                        const title = document.createElement("div");
+                        title.className = "fw-semibold mb-1";
+                        title.textContent = notification.title;
+
+                        const message = document.createElement("div");
+                        message.className =
+                            "small text-muted text-wrap";
+                        message.textContent = notification.message;
+
+                        const date = document.createElement("div");
+                        date.className = "small text-secondary mt-2";
+
+                        date.textContent = new Date(
+                            notification.createdOnUtc
+                        ).toLocaleString();
+
+                        item.appendChild(title);
+                        item.appendChild(message);
+                        item.appendChild(date);
+
+                        // Make notification clickable
+                        item.style.cursor = "pointer";
+                        item.setAttribute("role", "button");
+                        item.setAttribute("tabindex", "0");
+
+                        item.addEventListener("click", function () {
+                            markNotificationAsRead(notification.id);
+                        });
+
+                        item.addEventListener("keydown", function (event) {
+                            if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                markNotificationAsRead(notification.id);
+                            }
+                        });
+
+
+                        notificationItems.appendChild(item);
+
+                        const divider = document.createElement("hr");
+                        divider.className = "dropdown-divider my-1";
+
+                        notificationItems.appendChild(divider);
+                    });
+                }
+                catch (error) {
+                    console.error("Recent notifications error:", error);
+                }
+            }
+
+            // Refresh both notification sections
+            async function refreshNotifications() {
+                await Promise.all([
+                    loadUnreadCount(),
+                    loadRecentNotifications()
+                ]);
+            }
+
+                        // Mark notification as read
+            async function markNotificationAsRead(notificationId) {
+                try {
+                    const token = document.querySelector(
+                        '#notificationAntiforgeryForm input[name="__RequestVerificationToken"]'
+                    ).value;
+
+                    const response = await fetch("/Notifications/MarkAsRead", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: new URLSearchParams({
+                            id: notificationId,
+                            __RequestVerificationToken: token
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Unable to mark notification as read.");
+                    }
+
+                    const result = await response.json();
+
+                    if (!result.success) {
+                        throw new Error("Notification could not be marked as read.");
+                    }
+
+                    await refreshNotifications();
+
+                    window.location.href = "/AdminTournamentApplications/Index";
+                }
+                catch (error) {
+                    console.error("Mark as read error:", error);
+                    alert("Unable to update the notification. Please try again.");
+                }
+            }
+
+            // SignalR connection
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/hubs/tournament-notifications")
+                .withAutomaticReconnect()
+                .build();
+
+            connection.on("ReceiveNotification", function (notification) {
+                console.log("New notification received:", notification);
+
+                refreshNotifications();
+            });
+
+            async function startSignalRConnection() {
+                try {
+                    await connection.start();
+                    console.log("SignalR connected successfully.");
+                }
+                catch (error) {
+                    console.error("SignalR connection failed:", error);
+                }
+            }
+
+            // Load existing notifications when page opens
+            refreshNotifications();
+
+            // Start real-time connection
+            startSignalRConnection();
+        </script>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

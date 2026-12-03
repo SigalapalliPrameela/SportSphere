@@ -1,0 +1,84 @@
+﻿@using SportSphere.Models
+@model IEnumerable<SportSphere.ViewModels.MatchListViewModel>
+
+@{
+    ViewData["Title"] = "Matches";
+
+    var scheduledMatches = Model
+        .Where(x => x.Match.Status == MatchStatus.Scheduled)
+        .ToList();
+
+    var liveMatches = Model
+        .Where(x => x.Match.Status == MatchStatus.InProgress)
+        .ToList();
+
+    var completedMatches = Model
+        .Where(x => x.Match.Status == MatchStatus.Completed)
+        .ToList();
+
+    var cancelledMatches = Model
+        .Where(x => x.Match.Status == MatchStatus.Cancelled)
+        .ToList();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Matches</h2>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                Schedule New Match
+            </a>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+
+    <!--Reusing the same partial view for different tables-->
+    @if (Model.Any())
+    {
+        @await Html.PartialAsync("_MatchCategory",
+        scheduledMatches, new ViewDataDictionary(ViewData)
+        {
+            ["Title"] = "Scheduled Matches"
+        })
+
+    @await Html.PartialAsync("_MatchCategory",
+        liveMatches, new ViewDataDictionary(ViewData)
+        {
+            ["Title"] = "Live Matches"
+        })
+
+    @await Html.PartialAsync("_MatchCategory",
+        completedMatches, new ViewDataDictionary(ViewData)
+        {
+            ["Title"] = "Completed Matches"
+        })
+
+    @await Html.PartialAsync("_MatchCategory",
+        cancelledMatches, new ViewDataDictionary(ViewData)
+        {
+            ["Title"] = "Cancelled Matches"
+        })
+        }
+    else
+    {
+        <div class="alert alert-info">
+            No matches are available yet.
+        </div>
+    }
+</div>

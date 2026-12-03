@@ -1,0 +1,63 @@
+﻿@model IEnumerable<SportSphere.Models.TeamPlayer>
+
+@{
+    ViewData["Title"] = "Team Roster";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Team Roster</h1>
+        <p class="text-muted">
+            View players registered with their respective teams.
+        </p>
+    </div>
+
+    @if (User.IsInRole("ClubManager"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Assign Player to Team
+        </a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No active team memberships are currently available.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Player</th>
+                    <th>Age</th>
+                    <th>Sport</th>
+                    <th>Team</th>
+                    <th>Club</th>
+                    <th>Joined On</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var membership in Model)
+                {
+                    <tr>
+                        <td>@membership.Player.Name</td>
+                        <td>@membership.Player.Age</td>
+                        <td>@membership.Player.Sport.Name</td>
+                        <td>@membership.Team.Name</td>
+                        <td>@membership.Team.ClubSport.Club.Name</td>
+                        <td>@membership.JoinedOn.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <span class="badge bg-success">Active</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

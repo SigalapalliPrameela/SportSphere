@@ -1,0 +1,304 @@
+﻿@using SportSphere.Models
+@model SportSphere.ViewModels.MatchDetailsViewModel
+
+@{
+    ViewData["Title"] = "Match Details";
+
+    var isFootball = Model.SportName == "Football" ||
+                     Model.SportName == "FOOTBALL";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Match Details</h2>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Matches
+        </a>
+    </div>
+
+    <!-- Match Information -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">@Model.TournamentName</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Sport:</strong> @Model.SportName
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Venue:</strong> @Model.Venue
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Start:</strong>
+                    @Model.StartDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                </div>
+
+                <div class="col-md-6">
+                    <strong>End:</strong>
+                    @Model.EndDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                </div>
+            </div>
+
+            <div>
+                <strong>Status:</strong>
+
+                @switch (Model.Status)
+                {
+                    case MatchStatus.Scheduled:
+                        <span class="badge bg-primary">Scheduled</span>
+                        break;
+
+                    case MatchStatus.InProgress:
+                        <span class="badge bg-warning text-dark">Live</span>
+                        break;
+
+                    case MatchStatus.Completed:
+                        <span class="badge bg-success">Completed</span>
+                        break;
+
+                    case MatchStatus.Cancelled:
+                        <span class="badge bg-danger">Cancelled</span>
+                        break;
+                }
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body text-center py-4">
+
+            <h5 class="text-muted mb-4">Match Score</h5>
+
+            @if (isFootball && Model.TeamAScore.HasValue &&
+                        Model.TeamBScore.HasValue)
+            {
+                <div class="row align-items-center">
+
+                    <div class="col-5">
+                        <h4 class="fw-bold">@Model.TeamAName</h4>
+                    </div>
+
+                    <div class="col-2">
+                        <h2 class="fw-bold mb-0">
+                            <span id="teamAScore">
+                                @Model.TeamAScore
+                            </span>
+                            :
+                            <span id="teamBScore">
+                                @Model.TeamBScore
+                            </span>
+                        </h2>
+                    </div>
+
+                    <div class="col-5">
+                        <h4 class="fw-bold">@Model.TeamBName</h4>
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <h4>@Model.TeamAName vs @Model.TeamBName</h4>
+
+                <p class="text-muted mb-0">
+                    Score information is not available for this sport yet.
+                </p>
+            }
+
+        </div>
+    </div>
+
+
+    <!-- Final Match Result -->
+    @if (Model.FinalizedOnUtc.HasValue)
+    {
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-trophy-fill me-2"></i>
+                    Final Match Result
+                </h5>
+            </div>
+
+            <div class="card-body text-center py-4">
+
+                @if (Model.ResultType == MatchResultType.TeamAWin ||
+                            Model.ResultType == MatchResultType.TeamBWin)
+                {
+                    <h4 class="text-success fw-bold mb-3">
+                        <i class="bi bi-trophy-fill me-2"></i>
+                        @Model.WinnerTeamName won!
+                    </h4>
+                }
+                else if (Model.ResultType == MatchResultType.Draw)
+                {
+                    <h4 class="text-primary fw-bold mb-3">
+                        Match Draw
+                    </h4>
+                }
+
+                <h5 class="mb-3">
+                    @Model.ResultSummary
+                </h5>
+
+                <span class="badge bg-success">
+                    Official Result Finalized
+                </span>
+
+                <p class="text-muted small mt-3 mb-0">
+                    Finalized on (UTC):
+                    @Model.FinalizedOnUtc.Value.ToString(
+                    "dd MMM yyyy, hh:mm tt")
+            </p>
+
+        </div>
+    </div>
+        }
+
+
+    <!-- Football Event Timeline -->
+    @if (isFootball)
+    {
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Match Timeline</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (Model.Timeline.Any())
+                {
+                    <div class="list-group list-group-flush">
+
+                        @foreach (var item in Model.Timeline)
+                        {
+                            <div class="list-group-item px-0">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <strong>@item.EventName</strong>
+
+                                        <div class="text-muted small">
+                                            @item.PlayerName
+                                        </div>
+
+                                        <div class="text-muted small">
+                                            @item.TeamName
+                                        </div>
+                                    </div>
+
+                                    <span class="badge bg-secondary">
+                                        @item.EventTime
+                                    </span>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        No events have been recorded yet.
+                    </p>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@if (Model.SportName == "Football" ||
+     Model.SportName == "FOOTBALL")
+{
+    @if (Model.Status == MatchStatus.Scheduled ||
+             Model.Status == MatchStatus.InProgress)
+    {
+        @section Scripts {
+            <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+            <script>
+                // Create the SignalR connection.
+                const matchScoringConnection = new signalR.HubConnectionBuilder()
+                    .withUrl("/hubs/match-scoring")
+                    .withAutomaticReconnect()
+                    .build();
+
+                // Listen for score updates from the server.
+                matchScoringConnection.on("ReceiveScoreUpdate", function (data) {
+
+                    // Ignore updates belonging to other matches.
+                    if (data.matchId !== @Model.MatchId) {
+                        return;
+                    }
+
+                    // Update the scoreboard without refreshing.
+                    document.getElementById("teamAScore").textContent =
+                        data.teamAScore;
+
+                    document.getElementById("teamBScore").textContent =
+                        data.teamBScore;
+
+                    console.log("Live score updated:", data);
+                });
+
+                // Connect and join this match's SignalR group.
+                async function connectToMatch() {
+                    try {
+                        await matchScoringConnection.start();
+
+                        await matchScoringConnection.invoke(
+                            "JoinMatch",
+                            @Model.MatchId
+                        );
+
+                        console.log("Connected to live match updates.");
+                    }
+                    catch (error) {
+                        console.error(
+                            "SignalR connection error:",
+                            error
+                        );
+                    }
+                }
+
+                // Rejoin the match group after reconnection.
+                matchScoringConnection.onreconnected(async function () {
+                    try {
+                        await matchScoringConnection.invoke(
+                            "JoinMatch",
+                            @Model.MatchId
+                        );
+
+                        console.log("Rejoined match group.");
+                    }
+                    catch (error) {
+                        console.error(
+                            "Unable to rejoin match group:",
+                            error
+                        );
+                    }
+                });
+
+                // Start the connection.
+                connectToMatch();
+            </script>
+        }
+    }
+}

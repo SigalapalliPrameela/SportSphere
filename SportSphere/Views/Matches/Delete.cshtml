@@ -1,0 +1,66 @@
+﻿@model SportSphere.Models.Match
+
+@{
+    ViewData["Title"] = "Cancel Match";
+}
+
+<h1>Cancel Match</h1>
+
+<div class="alert alert-warning">
+    <strong>Warning!</strong>
+    Are you sure you want to cancel this match?
+    The match record will be preserved, but its status will change to Cancelled.
+</div>
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Team A</dt>
+            <dd class="col-sm-9">@Model.TeamA.Name</dd>
+
+            <dt class="col-sm-3">Team B</dt>
+            <dd class="col-sm-9">@Model.TeamB.Name</dd>
+
+            <dt class="col-sm-3">Tournament</dt>
+            <dd class="col-sm-9">@Model.Tournament.Name</dd>
+
+            <dt class="col-sm-3">Match Start</dt>
+            <dd class="col-sm-9">
+                @Model.StartDateTime.ToString("dd MMM yyyy, hh:mm tt")
+            </dd>
+
+            <dt class="col-sm-3">Match End</dt>
+            <dd class="col-sm-9">
+                @Model.EndDateTime.ToString("dd MMM yyyy, hh:mm tt")
+            </dd>
+
+            <dt class="col-sm-3">Venue</dt>
+            <dd class="col-sm-9">@Model.Venue</dd>
+
+            <dt class="col-sm-3">Current Status</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-primary">@Model.Status</span>
+            </dd>
+
+        </dl>
+
+        <form asp-action="Delete" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+
+            <button type="submit" class="btn btn-danger">
+                Confirm Cancellation
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Go Back
+            </a>
+
+        </form>
+
+    </div>
+</div>

@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Club Manager Dashboard";
+}
+
+<div class="ss-dashboard">
+
+    <section class="ss-dashboard-welcome">
+        <div>
+            <span class="ss-eyebrow">CLUB MANAGEMENT</span>
+            <h1>Welcome, Club Manager</h1>
+            <p>
+                Manage your club operations, players, teams and
+                sporting activities from one place.
+            </p>
+        </div>
+
+        <div class="ss-welcome-mark">
+            SS
+        </div>
+    </section>
+
+    <section class="ss-dashboard-section">
+
+        <div class="ss-section-heading">
+            <h2>Club Operations</h2>
+            <p>Access the tools required to manage your club.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">C</div>
+                    <h3>Club Information</h3>
+                    <p>
+                        View and manage your assigned club information.
+                    </p>
+                    <a asp-controller="Clubs"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Clubs <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">P</div>
+                    <h3>Players</h3>
+                    <p>
+                        Access player information and registrations.
+                    </p>
+                    <a asp-controller="Players"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Players <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">TM</div>
+                    <h3>Teams</h3>
+                    <p>
+                        View teams and their player rosters.
+                    </p>
+                    <a asp-controller="Teams"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Teams <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">T</div>
+                    <h3>Tournaments</h3>
+                    <p>
+                        View tournament information and participation.
+                    </p>
+                    <a asp-controller="Tournaments"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Tournaments <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="ss-dashboard-card">
+                    <div class="ss-card-icon">M</div>
+                    <h3>Matches</h3>
+                    <p>
+                        View match schedules and match information.
+                    </p>
+                    <a asp-controller="Matches"
+                       asp-action="Index"
+                       class="ss-card-link">
+                        View Matches <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>

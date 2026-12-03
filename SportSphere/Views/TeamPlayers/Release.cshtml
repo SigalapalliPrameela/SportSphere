@@ -1,0 +1,61 @@
+﻿@model SportSphere.Models.TeamPlayer
+
+@{
+    ViewData["Title"] = "Release Player";
+}
+
+<div class="mb-4">
+    <h1>Release Player</h1>
+    <p class="text-muted">
+        Confirm that this player is leaving their current team.
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <h5 class="card-title mb-3">
+                    Membership Details
+                </h5>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Player</dt>
+                    <dd class="col-sm-8">@Model.Player.Name</dd>
+
+                    <dt class="col-sm-4">Team</dt>
+                    <dd class="col-sm-8">@Model.Team.Name</dd>
+
+                    <dt class="col-sm-4">Joined On</dt>
+                    <dd class="col-sm-8">
+                        @Model.JoinedOn.ToString("dd MMM yyyy")
+                    </dd>
+                </dl>
+
+                <div class="alert alert-warning">
+                    Releasing this player will end their current
+                    membership. Their membership history will be preserved.
+                </div>
+
+                <form asp-action="Release"
+                      asp-route-playerId="@Model.PlayerId"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Confirm Release
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

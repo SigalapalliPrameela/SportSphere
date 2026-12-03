@@ -1,0 +1,57 @@
+﻿@model SportSphere.ViewModels.ClubFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Club";
+}
+
+
+@{
+    ViewData["Title"] = "Edit Club";
+}
+
+<h1>Edit Club</h1>
+
+<form asp-controller="Clubs" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Club Name</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SelectedSportIds" class="form-label">
+            Select Sports
+        </label>
+
+        <select asp-for="SelectedSportIds"
+                asp-items="Model.AvailableSports"
+                class="form-select"
+                multiple>
+        </select>
+
+        <span asp-validation-for="SelectedSportIds"
+              class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" />
+        <span asp-validation-for="City" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FoundedYear" class="form-label"></label>
+        <input asp-for="FoundedYear" class="form-control" />
+        <span asp-validation-for="FoundedYear" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Update Club
+    </button>
+
+    <a asp-controller="Clubs" asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

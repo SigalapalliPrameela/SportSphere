@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card shadow border-0 text-center p-5">
+
+                <div class="display-1 text-danger fw-bold">
+                    403
+                </div>
+
+                <h2 class="mb-3">Access Denied</h2>
+
+                <p class="text-muted">
+                    Sorry! You don't have permission to access
+                    this page or perform this operation.
+                </p>
+
+                <p class="text-muted">
+                    Please contact the administrator if you
+                    believe this is a mistake.
+                </p>
+
+                <div class="mt-4">
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Back to Home
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

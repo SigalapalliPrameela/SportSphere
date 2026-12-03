@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Match Official Dashboard";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>Match Official Dashboard</h2>
+        <p class="text-muted">
+            Welcome to SportSphere. Manage your assigned matches
+            and update match progress from here.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">My Assigned Matches</h5>
+                    <p class="card-text text-muted">
+                        View matches assigned to you by the Admin.
+                    </p>
+                    <a asp-controller="MatchOfficial"
+                       asp-action="MyAssignedMatches"
+                       class="btn btn-primary">
+                        View Matches
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Upcoming Matches</h5>
+                    <p class="card-text text-muted">
+                        Review your upcoming match schedule.
+                    </p>
+                    <a asp-controller="MatchOfficial"
+                       asp-action="UpcomingMatches"
+                       class="btn btn-outline-primary">
+                        View Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Match Results</h5>
+                    <p class="card-text text-muted">
+                        Review completed matches and their results.
+                    </p>
+                    <a asp-controller="MatchOfficial"
+                       asp-action="MatchResults"
+                       class="btn btn-outline-primary">
+                        View Results
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,171 @@
+﻿@model IEnumerable<SportSphere.Models.Tournament>
+
+@{
+    ViewData["Title"] = "Tournaments";
+}
+
+<h1>Sports Tournaments</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-controller="Tournaments"
+           asp-action="Create"
+           class="btn btn-primary">
+            Register New Tournament
+        </a>
+    </p>
+}
+
+<p>Explore upcoming and registered tournaments in SportSphere.</p>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Sport</th>
+            <th>Location</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Registration Deadline</th>
+            <th>Status</th>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <th>Actions</th>
+            }
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var tournament in Model)
+        {
+            <tr>
+                <td>@tournament.Name</td>
+
+                <td>@tournament.Sport.Name</td>
+
+                <td>@tournament.Location</td>
+
+                <td>@tournament.StartDate.ToString("dd-MM-yyyy")</td>
+
+                <td>@tournament.EndDate.ToString("dd-MM-yyyy")</td>
+
+                <td>@tournament.RegistrationDeadline.ToString("dd-MM-yyyy")</td>
+
+                <td>
+                    @switch (tournament.Status)
+                    {
+                        case SportSphere.Models.TournamentStatus.Draft:
+                            <span class="badge bg-secondary">Draft</span>
+                            break;
+
+                        case SportSphere.Models.TournamentStatus.RegistrationOpen:
+                            <span class="badge bg-success">Registration Open</span>
+                            break;
+
+                        case SportSphere.Models.TournamentStatus.RegistrationClosed:
+                            <span class="badge bg-warning text-dark">Registration Closed</span>
+                            break;
+
+                        case SportSphere.Models.TournamentStatus.InProgress:
+                            <span class="badge bg-primary">In Progress</span>
+                            break;
+
+                        case SportSphere.Models.TournamentStatus.Completed:
+                            <span class="badge bg-dark">Completed</span>
+                            break;
+
+                        case SportSphere.Models.TournamentStatus.Cancelled:
+                            <span class="badge bg-danger">Cancelled</span>
+                            break;
+                    }
+                </td>
+
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <td>
+                        <a asp-controller="Tournaments"
+                           asp-action="Edit"
+                           asp-route-id="@tournament.Id"
+                           class="btn btn-sm btn-warning">
+                            Edit
+                        </a>
+
+                        <a asp-controller="Tournaments"
+                           asp-action="Delete"
+                           asp-route-id="@tournament.Id"
+                           class="btn btn-sm btn-danger">
+                            Delete
+                        </a>
+
+                        @if (tournament.Status == SportSphere.Models.TournamentStatus.Draft)
+                        {
+                            <form asp-controller="Tournaments"
+                                  asp-action="OpenRegistration"
+                                  asp-route-id="@tournament.Id"
+                                  method="post"
+                                  class="d-inline">
+
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    Open Registration
+                                </button>
+                            </form>
+                        }
+
+                        @if (tournament.Status == SportSphere.Models.TournamentStatus.RegistrationOpen)
+                        {
+                            <form asp-controller="Tournaments"
+                                  asp-action="CloseRegistration"
+                                  asp-route-id="@tournament.Id"
+                                  method="post"
+                                  class="d-inline">
+
+                                <button type="submit" class="btn btn-sm btn-warning"
+                                        onclick="return confirm('Are you sure you want to close registration?');">
+                                    Close Registration
+                                </button>
+                            </form>
+                        }
+
+
+                        @if (tournament.Status == SportSphere.Models.TournamentStatus.RegistrationClosed)
+                        {
+                            <form asp-controller="Tournaments"
+                                  asp-action="StartTournament"
+                                  asp-route-id="@tournament.Id"
+                                  method="post"
+                                  class="d-inline">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-primary"
+                                        onclick="return confirm('Are you sure you want to start this tournament?');">
+                                    Start Tournament
+                                </button>
+                            </form>
+                        }
+
+                    </td>
+                }
+
+            </tr>
+        }
+    </tbody>
+</table>

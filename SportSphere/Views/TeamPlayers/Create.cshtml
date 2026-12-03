@@ -1,0 +1,75 @@
+﻿@model SportSphere.ViewModels.TeamPlayerFormViewModel
+
+@{
+    ViewData["Title"] = "Assign Player to Team";
+}
+
+<h2>Register Player to Team</h2>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="PlayerId"
+                       class="form-label">Select Player</label>
+
+                <select asp-for="PlayerId"
+                        asp-items="Model.AvailablePlayers"
+                        class="form-select">
+                    <option value="">-- Select Player --</option>
+                </select>
+
+                <span asp-validation-for="PlayerId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TeamId"
+                       class="form-label">Select Team</label>
+
+                <select asp-for="TeamId"
+                        asp-items="Model.AvailableTeams"
+                        class="form-select">
+                    <option value="">-- Select Team --</option>
+                </select>
+
+                <span asp-validation-for="TeamId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="JoinedOn"
+                       class="form-label">Joining Date</label>
+
+                <input asp-for="JoinedOn"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="JoinedOn"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Assign Player
+            </button>
+
+            <a asp-controller="TeamPlayers"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Back to Roster
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

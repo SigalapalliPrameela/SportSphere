@@ -1,0 +1,101 @@
+﻿@model IEnumerable<SportSphere.Models.ClubManagerApplication>
+
+@{
+    ViewData["Title"] = "ClubManager Applications";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">ClubManager Applications</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+    <p class="text-muted">
+        Review applications submitted by users who want to become ClubManagers.
+    </p>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            There are no pending ClubManager applications.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Applicant</th>
+                        <th>Application Type</th>
+                        <th>Club</th>
+                        <th>Sports</th>
+                        <th>Applied On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var application in Model)
+                    {
+                        <tr>
+                            <td>@application.Id</td>
+
+                            <td>@application.User.Email</td>
+
+                            <td>@application.ApplicationType</td>
+
+                            <td>
+                                @if (application.ApplicationType ==
+                                                        ClubApplicationType.NewClub)
+                                {
+                                    @application.ProposedClubName
+                                }
+                                else
+                                {
+                                    @application.Club?.Name
+                                }
+                            </td>
+
+                            <td>
+                                @if (application.ProposedSports.Any())
+                                {
+                                    @string.Join(", ",
+                                    application.ProposedSports.Select(
+                                    ps => ps.Sport.Name))
+                                                }
+                                else
+                                {
+                                    <span class="text-muted">Existing club</span>
+                                }
+                            </td>
+
+                            <td>
+                                @application.AppliedOnUtc.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@application.Id"
+                                   class="btn btn-primary btn-sm">
+                                    Review
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

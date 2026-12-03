@@ -1,0 +1,161 @@
+﻿@using SportSphere.Models
+@using SportSphere.ViewModels
+
+@model IEnumerable<MatchListViewModel>  // this partial view receives a collection of MatchListViewModel objects
+
+@{
+    var title = ViewData["Title"]?.ToString() ?? "Matches";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+@if (Model.Any())
+{
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">@title</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Tournament</th>
+                        <th>Team A</th>
+                        <th>Team B</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Venue</th>
+                        <th>Status</th>
+                        <th>Official</th>
+                        <th>View</th>
+
+                        @if (isAdmin)
+                        {
+                            <th>Actions</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var match = item.Match;
+
+                        <tr>
+                            <td>@match.Tournament.Name</td>
+                            <td>@match.TeamA.Name</td>
+                            <td>@match.TeamB.Name</td>
+
+                            <td>
+                                @match.StartDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                            </td>
+
+                            <td>
+                                @match.EndDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                            </td>
+
+                            <td>@match.Venue</td>
+
+                            <td>
+                                @switch (match.Status)
+                                {
+                                    case MatchStatus.Scheduled:
+                                        <span class="badge bg-primary">Scheduled</span>
+                                        break;
+
+                                    case MatchStatus.InProgress:
+                                        <span class="badge bg-warning text-dark">Live</span>
+                                        break;
+
+                                    case MatchStatus.Completed:
+                                        <span class="badge bg-success">Completed</span>
+                                        break;
+
+                                    case MatchStatus.Cancelled:
+                                        <span class="badge bg-danger">Cancelled</span>
+                                        break;
+                                }
+                            </td>
+
+                            <td>
+                                @if (isAdmin)
+                                {
+                                    @if (!string.IsNullOrWhiteSpace(item.AssignedOfficialEmail))
+                                    {
+                                        <span class="text-success">
+                                            @item.AssignedOfficialEmail
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Not Assigned
+                                        </span>
+                                    }
+                                }
+                                else if (item.IsOfficialAssigned)
+                                {
+                                    <span class="badge bg-success">
+                                        Official Assigned
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Not Assigned
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (match.Status != MatchStatus.Cancelled)
+                                {
+                                    <a asp-action="Details"
+                                       asp-route-id="@match.Id"
+                                       class="btn btn-outline-primary btn-sm">
+                                        View Match
+                                    </a>
+                                }
+                            </td>
+
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    @if (match.Status == MatchStatus.Scheduled)
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@match.Id"
+                                           class="btn btn-warning btn-sm mb-1">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@match.Id"
+                                           class="btn btn-danger btn-sm mb-1">
+                                            Cancel
+                                        </a>
+
+                                        @if (!item.IsOfficialAssigned)
+                                        {
+                                            <a asp-controller="MatchOfficialAssignments"
+                                               asp-action="Assign"
+                                               asp-route-matchId="@match.Id"
+                                               class="btn btn-success btn-sm mb-1">
+                                                Assign Official
+                                            </a>
+                                        }
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+}

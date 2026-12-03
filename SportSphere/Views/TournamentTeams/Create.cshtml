@@ -1,0 +1,57 @@
+﻿@model SportSphere.ViewModels.TournamentTeamFormViewModel;
+
+@{
+	ViewData["Title"] = "Register Team for Tournament";
+}
+
+<h2>Register Team for Tournament</h2>
+
+<form asp-action="Create" mrthod="post" >
+	@Html.AntiForgeryToken()
+
+	<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="TournamentId" class="form-label">
+            Tournament
+        </label>
+
+        <select asp-for="TournamentId"
+                asp-items="Model.AvailableTournaments"
+                class="form-select">
+            <option value="">-- Select Tournament --</option>
+        </select>
+
+        <span asp-validation-for="TournamentId"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TeamId" class="form-label">
+            Team
+        </label>
+
+        <select asp-for="TeamId"
+                asp-items="Model.AvailableTeams"
+                class="form-select">
+            <option value="">-- Select Team --</option>
+        </select>
+
+        <span asp-validation-for="TeamId"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Register Team
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

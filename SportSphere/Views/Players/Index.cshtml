@@ -1,0 +1,52 @@
+﻿@model IEnumerable<SportSphere.Models.Player>
+
+@{
+    ViewData["Title"] = "All Players";
+}
+
+<div class="mb-4">
+    <h1>All Players</h1>
+    <p class="text-muted">
+        Explore players registered across all clubs in SportSphere.
+    </p>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No players have been registered yet.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Player Name</th>
+                    <th>Age</th>
+                    <th>Sport</th>
+                    <th>City</th>
+                    <th>Club</th>
+                    <th>Current Team </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var player in Model)
+                {
+                    <tr>
+                        <td>@player.Name</td>
+                        <td>@player.Age</td>
+                        <td>@player.Sport.Name</td>
+                        <td>@player.City</td>
+                        <td>@player.Club.Name</td>
+                        <td>
+                            @(player.TeamPlayers.FirstOrDefault()?.Team.Name ?? "Not Assigned")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

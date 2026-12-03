@@ -1,0 +1,93 @@
+﻿@model SportSphere.ViewModels.PlayerFormViewModel
+
+@{
+    ViewData["Title"] = "Register Player";
+}
+
+<h1>Register Player</h1>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <!-- Player Name -->
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name"
+              class="text-danger"></span>
+    </div>
+
+    <!-- Date of Birth -->
+    <div class="mb-3">
+        <label asp-for="DateOfBirth"
+               class="form-label">
+            Date of Birth
+        </label>
+
+        <input asp-for="DateOfBirth"
+               type="date"
+               class="form-control" />
+
+        <span asp-validation-for="DateOfBirth"
+              class="text-danger"></span>
+    </div>
+
+    <!-- Gender -->
+    <div class="mb-3">
+        <label asp-for="GenderCategory"
+               class="form-label">
+            Gender
+        </label>
+
+        <select asp-for="GenderCategory"
+                asp-items="Model.AvailableGenderCategories"
+                class="form-select">
+            <option value="0">-- Select Gender --</option>
+        </select>
+
+        <span asp-validation-for="GenderCategory"
+              class="text-danger"></span>
+    </div>
+
+    <!-- Sport -->
+    <div class="mb-3">
+        <label asp-for="SportId"
+               class="form-label">
+            Sport
+        </label>
+
+        <select asp-for="SportId"
+                asp-items="Model.AvailableSports"
+                class="form-select">
+            <option value="">-- Select Sport --</option>
+        </select>
+
+        <span asp-validation-for="SportId"
+              class="text-danger"></span>
+    </div>
+
+    <!-- City -->
+    <div class="mb-3">
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" />
+
+        <span asp-validation-for="City"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Register Player
+    </button>
+
+    <a asp-action="MyClubPlayers"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

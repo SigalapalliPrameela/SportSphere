@@ -1,0 +1,122 @@
+﻿@model IEnumerable<SportSphere.Models.ClubManagerApplication>
+
+@{
+    ViewData["Title"] = "My Applications";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">My ClubManager Applications</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You have not submitted any ClubManager applications yet.
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            Apply Now
+        </a>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Application Type</th>
+                        <th>Club</th>
+                        <th>Sports</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Review Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var application in Model)
+                    {
+                        <tr>
+                            <td>@application.Id</td>
+
+                            <td>@application.ApplicationType</td>
+
+                            <td>
+                                @if (application.ApplicationType ==
+                                                        SportSphere.Models.ClubApplicationType.NewClub)
+                                {
+                                    @application.ProposedClubName
+                                }
+                                else
+                                {
+                                    @application.Club?.Name
+                                }
+                            </td>
+
+                            <td>
+                                @if (application.ProposedSports.Any())
+                                {
+                                    @string.Join(", ",
+                                    application.ProposedSports.Select(ps => ps.Sport.Name))
+                                                }
+                                else
+                                {
+                                    <span class="text-muted">Not applicable</span>
+                                }
+                            </td>
+
+                            <td>
+                                @application.AppliedOnUtc.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                @switch (application.Status)
+                                {
+                                    case SportSphere.Models.ClubManagerApplicationStatus.Pending:
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                        break;
+
+                                    case SportSphere.Models.ClubManagerApplicationStatus.Approved:
+                                        <span class="badge bg-success">Approved</span>
+                                        break;
+
+                                    case SportSphere.Models.ClubManagerApplicationStatus.Rejected:
+                                        <span class="badge bg-danger">Rejected</span>
+                                        break;
+
+                                    case SportSphere.Models.ClubManagerApplicationStatus.Withdrawn:
+                                        <span class="badge bg-secondary">Withdrawn</span>
+                                        break;
+                                }
+                            </td>
+
+                            <td>
+                                @if (application.Status ==
+                                                        SportSphere.Models.ClubManagerApplicationStatus.Rejected)
+                                {
+                                    <span>
+                                        @(application.RejectionReason ?? "No reason provided.")
+                                    </span>
+                                }
+                                else if (application.Status ==
+                                SportSphere.Models.ClubManagerApplicationStatus.Approved)
+                                {
+                                    <span class="text-success">Application approved.</span>
+                                }
+                                else if (application.Status ==
+                                SportSphere.Models.ClubManagerApplicationStatus.Pending)
+                                {
+                                    <span class="text-muted">Awaiting admin review.</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Application withdrawn.</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
