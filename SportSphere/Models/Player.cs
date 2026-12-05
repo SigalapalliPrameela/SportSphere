@@ -7,6 +7,8 @@ namespace SportSphere.Models
     {
         public int Id { get; set; }
 
+        public Guid PublicId { get; set; } = Guid.NewGuid();
+
         [Required(ErrorMessage = "Player name is required.")]
         public string Name { get; set; } = string.Empty;
 

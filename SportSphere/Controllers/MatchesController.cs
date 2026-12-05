@@ -277,12 +277,11 @@ namespace SportSphere.Controllers
 
         // GET: Matches/Details/5
         [HttpGet]
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(Guid id)
         {
-            if (id == null || id <= 0)
-            {
+            if (id == Guid.Empty)
                 return NotFound();
-            }
+
 
             // Retrieve the match and its related information.
             var match = await _context.Matches
@@ -292,7 +291,7 @@ namespace SportSphere.Controllers
                 .Include(m => m.TeamA)
                 .Include(m => m.TeamB)
                 .Include(m => m.MatchScore)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.PublicId == id);
 
             if (match == null)
             {
@@ -505,14 +504,14 @@ namespace SportSphere.Controllers
 
         // GET: Matches/Edit/5
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(Guid id)
         {
-            if (id == null)
+            if (id == Guid.Empty)
                 return NotFound();
 
 
             var match = await _context.Matches
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.PublicId == id);
 
             if (match == null)
                 return NotFound();
@@ -529,6 +528,7 @@ namespace SportSphere.Controllers
             var viewModel = new MatchFormViewModel
             {
                 Id = match.Id,
+                PublicId = match.PublicId,
                 TournamentId = match.TournamentId,
                 TeamAId = match.TeamAId,
                 TeamBId = match.TeamBId,
@@ -547,15 +547,15 @@ namespace SportSphere.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id, MatchFormViewModel viewModel)
+        public async Task<IActionResult> Edit(Guid id, MatchFormViewModel viewModel)
         {
             // 1. Ensure the route ID matches the submitted ViewModel ID.
-            if (id != viewModel.Id)
+            if (id == Guid.Empty || id != viewModel.PublicId)
                 return NotFound();
 
             // 2. Retrieve the existing match from the database.
             var existingMatch = await _context.Matches
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.PublicId == id);
 
             if (existingMatch == null)
                 return NotFound();
@@ -572,10 +572,10 @@ namespace SportSphere.Controllers
             await ValidateMatchDetailsAsync(viewModel);
 
             // Exclude the current match while checking schedule conflicts.
-            await ValidateTeamScheduleAsync(viewModel, id);
+            await ValidateTeamScheduleAsync(viewModel, existingMatch.Id);
 
             // Prevent  Venue overlapping 
-            await ValidateVenueScheduleAsync(viewModel,id);
+            await ValidateVenueScheduleAsync(viewModel,existingMatch.Id);
 
             // 7. Update the existing entity only if all validations pass.
             if (ModelState.IsValid)
@@ -602,18 +602,16 @@ namespace SportSphere.Controllers
 
         // Get: Matches/Delete/5
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(Guid id)
         {
-            if(id == null)
-            {
+            if (id == Guid.Empty)
                 return NotFound();
-            }
 
             var match = await _context.Matches
                 .Include(m => m.Tournament)
                 .Include(m => m.TeamA)
                 .Include(m => m.TeamB)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.PublicId == id);
 
             if (match == null) { return NotFound(); }
 
@@ -634,10 +632,12 @@ namespace SportSphere.Controllers
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
+            if (id == Guid.Empty)
+                return NotFound();
             var match = await _context.Matches
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.PublicId == id);
 
             if (match == null)
             {

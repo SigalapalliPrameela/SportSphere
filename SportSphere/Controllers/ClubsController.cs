@@ -76,11 +76,11 @@ namespace SportSphere.Controllers
 
         //GET: Clubs/Edit/1
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(Guid id)
         {
             var club = await _context.Clubs
                 .Include(c => c.ClubSports)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .FirstOrDefaultAsync(c => c.PublicId == id);
 
             if (club == null)
             {
@@ -90,6 +90,7 @@ namespace SportSphere.Controllers
             var viewModel = new ClubFormViewModel
             {
                 Id = club.Id,
+                PublicId=club.PublicId,
                 Name = club.Name,
                 City = club.City,
                 FoundedYear = club.FoundedYear,
@@ -108,9 +109,10 @@ namespace SportSphere.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id, ClubFormViewModel viewModel)
+        public async Task<IActionResult> Edit(Guid id, ClubFormViewModel viewModel)
         {
-            if (id != viewModel.Id)
+            // Ensure the route GUID matches the submitted GUID.
+            if (id == Guid.Empty || id != viewModel.PublicId)
             {
                 return NotFound();
             }
@@ -125,7 +127,7 @@ namespace SportSphere.Controllers
 
             var club = await _context.Clubs
                 .Include(c => c.ClubSports)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .FirstOrDefaultAsync(c => c.PublicId == id);
 
             if (club == null)
             {
@@ -143,6 +145,25 @@ namespace SportSphere.Controllers
             var sportsToRemove = club.ClubSports
                 .Where(cs => !selectedIds.Contains(cs.SportId))
                 .ToList();
+
+            var removedSportIds = sportsToRemove
+                    .Select(cs => cs.SportId)
+                    .ToList();
+
+            bool hasTeamsUsingRemovedSports = await _context.Teams
+                .AnyAsync(t =>
+                    t.ClubId == club.Id &&
+                    removedSportIds.Contains(t.SportId));
+
+            if (hasTeamsUsingRemovedSports)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.SelectedSportIds),
+                    "You cannot remove a sport that is already used by one of this club's teams.");
+
+                await PopulateAvailableSportsAsync(viewModel);
+                return View(viewModel);
+            }
 
             _context.ClubSports.RemoveRange(sportsToRemove);
 
@@ -168,12 +189,12 @@ namespace SportSphere.Controllers
 
         //GET : Clubs/Delete/1
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(Guid id)
         {
             var club = await _context.Clubs
                 .Include(c => c.ClubSports)
                 .ThenInclude(cs => cs.Sport)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .FirstOrDefaultAsync(c => c.PublicId == id);
             if (club == null)
             {
                 return NotFound();
@@ -183,32 +204,66 @@ namespace SportSphere.Controllers
         }
 
         //Post Delete
+        // POST: Delete
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            var club = await _context.Clubs.FindAsync(id);
+            if (id == Guid.Empty)
+            {
+                return NotFound();
+            }
+
+            var club = await _context.Clubs
+                .FirstOrDefaultAsync(c => c.PublicId == id);
 
             if (club == null)
             {
                 return NotFound();
             }
 
+            // A club cannot be deleted while teams are assigned to it.
+            bool hasTeams = await _context.Teams
+                .AnyAsync(t => t.ClubId == club.Id);
+
+            if (hasTeams)
+            {
+                TempData["ErrorMessage"] =
+                    "This club cannot be deleted because teams are assigned to it. Remove or reassign the teams before deleting the club.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Players also reference their club.
+            bool hasPlayers = await _context.Players
+                .AnyAsync(p => p.ClubId == club.Id);
+
+            if (hasPlayers)
+            {
+                TempData["ErrorMessage"] =
+                    "This club cannot be deleted because players are assigned to it.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             _context.Clubs.Remove(club);
 
             await _context.SaveChangesAsync();
 
+            TempData["SuccessMessage"] = "Club deleted successfully.";
+
             return RedirectToAction(nameof(Index));
         }
-
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(Guid id)
         {
             var club = await _context.Clubs
                 .Include(c => c.ClubSports)
                 .ThenInclude(cs => cs.Sport)
-                .FirstOrDefaultAsync(c => c.Id == id); if (club == null)
+                .FirstOrDefaultAsync(c => c.PublicId == id);
+
+            if (club == null)
             {
                 return NotFound();
             }

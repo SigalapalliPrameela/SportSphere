@@ -1,11 +1,16 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace SportSphere.ViewModels
 {
     public class ClubFormViewModel
     {
+        [BindNever]
         public int Id { get; set; }
+
+        // Public identifier used in Club URLs.
+        public Guid PublicId { get; set; }
 
         [Required(ErrorMessage = "Club name is required.")]
         [StringLength(50, ErrorMessage = "Club name cannot exceed 50 characters.")]

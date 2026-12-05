@@ -39,7 +39,7 @@
                 </div>
 
                 <form asp-action="Release"
-                      asp-route-playerId="@Model.PlayerId"
+                      asp-route-playerId="@Model.Player.PublicId"
                       method="post">
 
                     @Html.AntiForgeryToken()
@@ -49,7 +49,8 @@
                         Confirm Release
                     </button>
 
-                    <a asp-action="Index"
+                    <a  asp-controller="Players"
+                        asp-action="MyClubPlayers"
                        class="btn btn-secondary">
                         Cancel
                     </a>

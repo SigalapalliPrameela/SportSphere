@@ -169,7 +169,8 @@
 
             <form asp-controller="MatchOfficial"
                   asp-action="RecordFootballEvent"
-                  method="post">
+                      asp-route-id="@Model.PublicId"
+                      method="post">
 
                 @Html.AntiForgeryToken()
 
@@ -425,14 +426,15 @@
 
             <form asp-controller="MatchOfficial"
                   asp-action="CompleteMatch"
+                  asp-route-id="@Model.PublicId"
                   method="post"
                   onsubmit="return confirm('Are you sure you want to complete this match? The result will be finalized.');">
 
                 @Html.AntiForgeryToken()
 
-                <input type="hidden"
+                @* <input type="hidden"
                        name="matchId"
-                       value="@Model.MatchId" />
+                       value="@Model.MatchId" /> *@
 
                 <button type="submit"
                         class="btn btn-danger">

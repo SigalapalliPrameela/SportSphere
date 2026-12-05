@@ -6,6 +6,20 @@
 }
 
 <h1>Sports Clubs</h1>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
 @if(User.IsInRole("Admin"))
 {
     <p>
@@ -39,7 +53,7 @@
                     <!--this is the tag helper speicifically anchor tag helper -->
                     <a asp-controller="Clubs"    
                        asp-action="Details"
-                       asp-route-id="@club.Id">
+                       asp-route-id="@club.PublicId">
                         View Details
                     </a>
                 
@@ -47,13 +61,13 @@
                     {
                         <a asp-controller="Clubs"
                            asp-action="Edit"
-                           asp-route-id="@club.Id">
+                           asp-route-id="@club.PublicId">
                             Edit
                         </a>
 
                         <a asp-controller="Clubs"
                            asp-action="Delete"
-                           asp-route-id="@club.Id">
+                           asp-route-id="@club.PublicId">
                             Delete
                         </a>
                     }

@@ -5,15 +5,13 @@
 }
 
 
-@{
-    ViewData["Title"] = "Edit Club";
-}
-
 <h1>Edit Club</h1>
 
-<form asp-controller="Clubs" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+<form asp-controller="Clubs" asp-action="Edit" asp-route-id="@Model.PublicId" method="post">
 
-    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    @* <input type="hidden" asp-for="Id" /> *@
+    <input type="hidden" asp-for="PublicId" />
 
     <div class="mb-3">
         <label asp-for="Name" class="form-label">Club Name</label>

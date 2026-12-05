@@ -8,12 +8,12 @@
 
 <form asp-controller="Matches"
       asp-action="Edit"
-      asp-route-id="@Model.Id"
+      asp-route-id="@Model.PublicId"
       method="post">
 
     @Html.AntiForgeryToken()
 
-    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="PublicId" />
 
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 

@@ -122,11 +122,14 @@
                                     {
                                         <form asp-controller="MatchOfficial"
                                               asp-action="StartMatch"
+                                              asp-route-id ="@match.PublicId"
                                               method="post">
 
-                                            <input type="hidden"
+                                            @Html.AntiForgeryToken()
+
+                                            @* <input type="hidden"
                                                    name="matchId"
-                                                   value="@match.Id" />
+                                                   value="@match.Id" /> *@
 
                                             <button type="submit"
                                                     class="btn btn-sm btn-success">
@@ -140,7 +143,7 @@
                                     {
                                         <a asp-controller="MatchOfficial"
                                            asp-action="FootballScoring"
-                                           asp-route-matchId="@match.Id"
+                                           asp-route-id="@match.PublicId"
                                            class="btn btn-sm btn-primary">
                                             <i class="bi bi-activity"></i>
                                             Open Scoring

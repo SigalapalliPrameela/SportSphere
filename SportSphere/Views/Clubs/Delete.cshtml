@@ -15,8 +15,10 @@
     <p><strong>Founded Year:</strong> @Model.FoundedYear</p>
 </div>
 
-<form asp-controller="Clubs" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+<form asp-controller="Clubs" asp-action="Delete" asp-route-id="@Model.PublicId" method="post">
+    @Html.AntiForgeryToken()
 
+    <input type="hidden" asp-for="PublicId" />
     <button type="submit" class="btn btn-danger">
         Confirm Delete
     </button>

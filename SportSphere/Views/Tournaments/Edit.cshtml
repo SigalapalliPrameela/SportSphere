@@ -8,10 +8,13 @@
 
 <form asp-controller="Tournaments"
       asp-action="Edit"
-      asp-route-id="@Model.Id"
+      asp-route-id="@Model.PublicId"
       method="post">
 
-    <input type="hidden" asp-for="Id" />
+    @* <input type="hidden" asp-for="Id" /> *@
+    <input type="hidden" asp-for="PublicId" />
+
+    @Html.AntiForgeryToken()
 
     <div asp-validation-summary="All" class="text-danger"></div>
 

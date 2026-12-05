@@ -109,10 +109,10 @@ namespace SportSphere.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CloseRegistration(int id)
+        public async Task<IActionResult> CloseRegistration(Guid id)
         {
             var tournament = await _context.Tournaments
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.PublicId == id);
 
             if (tournament == null)
                 return NotFound();
@@ -143,10 +143,10 @@ namespace SportSphere.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> StartTournament(int id)
+        public async Task<IActionResult> StartTournament(Guid id)
         {
             var tournament = await _context.Tournaments
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.PublicId == id);
 
             if (tournament == null)
                 return NotFound();
@@ -300,10 +300,10 @@ namespace SportSphere.Controllers
 
         // GET: Edit
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(Guid id)
         {
             var tournament = await _context.Tournaments
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.PublicId == id);
 
             if (tournament == null)
                 return NotFound();
@@ -311,6 +311,7 @@ namespace SportSphere.Controllers
             var viewModel = new TournamentFormViewModel
             {
                 Id = tournament.Id,
+                PublicId = tournament.PublicId,
                 Name = tournament.Name,
                 SportId = tournament.SportId,
                 Location = tournament.Location,
@@ -335,21 +336,21 @@ namespace SportSphere.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(
-            int id,
+            Guid id,
             TournamentFormViewModel viewModel)
         {
-            if (id != viewModel.Id)
+            if (id == Guid.Empty || id != viewModel.PublicId)
                 return NotFound();
 
             var tournament = await _context.Tournaments
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.PublicId == id);
 
             if (tournament == null)
                 return NotFound();
 
             // Protect competition rules once applications have been submitted.
             bool hasApplications = await _context.TournamentTeamApplications
-                .AnyAsync(a => a.TournamentId == id);
+                .AnyAsync(a => a.TournamentId == tournament.Id);
 
             bool rulesAreLocked =
                 hasApplications ||
@@ -482,9 +483,9 @@ namespace SportSphere.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles ="Admin")]
-        public async Task<IActionResult> OpenRegistration(int id)
+        public async Task<IActionResult> OpenRegistration(Guid id)
         {
-            var tournament = await _context.Tournaments.FirstOrDefaultAsync(t => t.Id == id);
+            var tournament = await _context.Tournaments.FirstOrDefaultAsync(t => t.PublicId == id);
 
             if(tournament == null)
             {
@@ -514,7 +515,7 @@ namespace SportSphere.Controllers
                 TempData["ErrorMessage"] =
                     "Cannot open registration. Please configure the tournament gender category first.";
 
-                return RedirectToAction(nameof(Edit), new { id = tournament.Id });
+                return RedirectToAction(nameof(Edit), new { id = tournament.PublicId });
             }
 
             if (!Enum.IsDefined(typeof(AgeCategory), tournament.AgeCategory) ||
@@ -523,7 +524,7 @@ namespace SportSphere.Controllers
                 TempData["ErrorMessage"] =
                     "Cannot open registration. Please configure the tournament age category first.";
 
-                return RedirectToAction(nameof(Edit), new { id = tournament.Id });
+                return RedirectToAction(nameof(Edit), new { id = tournament.PublicId });
             }
 
             if (!tournament.EligibilityDate.HasValue || tournament.EligibilityDate.Value == default)
@@ -531,7 +532,7 @@ namespace SportSphere.Controllers
                 TempData["ErrorMessage"] =
                     "Cannot open registration. Please configure the eligibility cut-off date first.";
 
-                return RedirectToAction(nameof(Edit), new { id = tournament.Id });
+                return RedirectToAction(nameof(Edit), new { id = tournament.PublicId });
             }
 
             if (tournament.MinPlayers < 1 ||
@@ -541,7 +542,7 @@ namespace SportSphere.Controllers
                 TempData["ErrorMessage"] =
                     "Cannot open registration. Please configure valid squad size limits first.";
 
-                return RedirectToAction(nameof(Edit), new { id = tournament.Id });
+                return RedirectToAction(nameof(Edit), new { id = tournament.PublicId });
             }
 
 
@@ -556,11 +557,11 @@ namespace SportSphere.Controllers
 
         // GET: Delete
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(Guid id)
         {
             var tournament = await _context.Tournaments
                 .Include(t => t.Sport)
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.PublicId == id);
 
             if (tournament == null)
                 return NotFound();
@@ -572,13 +573,42 @@ namespace SportSphere.Controllers
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
+
+            if (id == Guid.Empty)
+                return NotFound();
+
             var tournament = await _context.Tournaments
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.PublicId == id);
 
             if (tournament == null)
                 return NotFound();
+
+            // Check whether teams are registered for this tournament.
+            bool hasRegisteredTeams = await _context.TournamentTeams
+                .AnyAsync(tt => tt.TournamentId == tournament.Id);
+
+            if (hasRegisteredTeams)
+            {
+                TempData["ErrorMessage"] =
+                    "This tournament cannot be deleted because teams are registered. Please preserve the tournament and its registration history.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Check whether matches are associated with this tournament.
+            bool hasMatches = await _context.Matches
+                .AnyAsync(m => m.TournamentId == tournament.Id);
+
+            if (hasMatches)
+            {
+                TempData["ErrorMessage"] =
+                    "This tournament cannot be deleted because matches are associated with it. Please preserve the match history.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
 
             _context.Tournaments.Remove(tournament);
 

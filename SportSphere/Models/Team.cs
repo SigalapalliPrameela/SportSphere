@@ -7,6 +7,8 @@ namespace SportSphere.Models
     {
         public int Id { get; set; }
 
+        public Guid PublicId { get; set; } = Guid.NewGuid();
+
         [Required(ErrorMessage = "Team name is required.")]
         [StringLength(100, ErrorMessage = "Team name cannot exceed 100 characters.")]
         public string Name { get; set; } = string.Empty;

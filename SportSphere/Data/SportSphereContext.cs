@@ -71,11 +71,46 @@ namespace SportSphere.Data
             modelBuilder.Entity<IdentityUserToken<string>>().ToTable("SportSphere_UserTokens");
 
             //SportSphere tables naming configuration
-            modelBuilder.Entity<Club>().ToTable("SportSphere_Clubs");  // explicitly naming our table
-            modelBuilder.Entity<Player>().ToTable("SportSphere_Players");
-            modelBuilder.Entity<Tournament>().ToTable("SportSphere_Tournaments");
-            modelBuilder.Entity<Match>().ToTable("SportSphere_Matches");
-            modelBuilder.Entity<Sport>().ToTable("SportSphere_Sports");
+            // SportSphere tables naming configuration
+            modelBuilder.Entity<Club>(entity =>
+            {
+                entity.ToTable("SportSphere_Clubs");
+
+                entity.Property(c => c.PublicId)
+                      .HasDefaultValueSql("NEWID()");
+
+                entity.HasIndex(c => c.PublicId)
+                      .IsUnique();
+            }); // explicitly naming our table
+            modelBuilder.Entity<Player>(entity =>
+            {
+                entity.ToTable("SportSphere_Players");
+                entity.Property(p => p.PublicId)
+                        .HasDefaultValueSql("NEWID()");
+
+                entity.HasIndex(p => p.PublicId)
+                    .IsUnique();
+            });
+                modelBuilder.Entity<Tournament>(entity =>
+            {
+                entity.ToTable("SportSphere_Tournaments");
+
+                entity.Property(t => t.PublicId)
+                    .HasDefaultValueSql("NEWID()");
+
+                entity.HasIndex(t => t.PublicId)
+                    .IsUnique();
+            });
+            modelBuilder.Entity<Match>(entity =>
+            {
+                entity.ToTable("SportSphere_Matches");
+                entity.Property(m => m.PublicId)
+                .HasDefaultValueSql("NEWID()");
+
+                entity.HasIndex(m => m.PublicId)
+                    .IsUnique();
+            });
+                modelBuilder.Entity<Sport>().ToTable("SportSphere_Sports");
             // Prevent duplicate sports at database level.
             modelBuilder.Entity<Sport>()
                 .HasIndex(s => s.NormalizedName)
@@ -135,6 +170,14 @@ namespace SportSphere.Data
 
                 entity.HasKey(t => t.Id);
 
+                // Public GUID used in URLs.
+                entity.Property(t => t.PublicId)
+                    .HasDefaultValueSql("NEWID()");
+
+                entity.HasIndex(t => t.PublicId)
+                    .IsUnique();
+
+                // Preserve the existing ClubSport relationship.
                 entity.HasOne(t => t.ClubSport)
                       .WithMany(cs => cs.Teams)
                       .HasForeignKey(t => new

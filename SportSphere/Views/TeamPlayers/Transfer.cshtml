@@ -30,7 +30,7 @@
                            readonly />
                 </div>
 
-                <form asp-action="Transfer" asp-route-playerId="@Model.PlayerId"
+                <form asp-action="Transfer" asp-route-playerId="@Model.PlayerPublicId"
                       method="post">
 
                     <div asp-validation-summary="ModelOnly"
@@ -73,7 +73,8 @@
                         Transfer Player
                     </button>
 
-                    <a asp-action="Index"
+                    <a asp-controller="Players"
+                        asp-action="MyClubPlayers"
                        class="btn btn-secondary">
                         Cancel
                     </a>

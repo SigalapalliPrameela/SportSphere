@@ -287,8 +287,12 @@ namespace SportSphere.Controllers
         // GET: Teams/Edit/5
         [HttpGet]
         [Authorize(Roles = "ClubManager")]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(Guid id)
         {
+            if(id == Guid.Empty)
+            {
+                return NotFound();
+            }
             var clubId = await _clubManagerAccess
                 .GetActiveClubIdAsync(User);
 
@@ -298,7 +302,7 @@ namespace SportSphere.Controllers
             // Only retrieve a team belonging to this manager's club.
             var team = await _context.Teams
                 .FirstOrDefaultAsync(t =>
-                    t.Id == id &&
+                    t.PublicId == id &&
                     t.ClubId == clubId.Value);
 
             if (team == null)
@@ -306,6 +310,8 @@ namespace SportSphere.Controllers
 
             var viewModel = new TeamEditViewModel
             {
+                Id = team.Id,
+                PublicId = team.PublicId,
                 Name = team.Name,
                 GenderCategory = team.GenderCategory,
                 AgeCategory = team.AgeCategory
@@ -323,9 +329,14 @@ namespace SportSphere.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "ClubManager")]
         public async Task<IActionResult> Edit(
-            int id,
+            Guid id,
             TeamEditViewModel viewModel)
         {
+
+            if(id == Guid.Empty || id!= viewModel.PublicId)
+            {
+                return NotFound();
+            }
             var clubId = await _clubManagerAccess
                 .GetActiveClubIdAsync(User);
 
@@ -335,7 +346,7 @@ namespace SportSphere.Controllers
             // Verify that this team belongs to the manager.
             var team = await _context.Teams
                 .FirstOrDefaultAsync(t =>
-                    t.Id == id &&
+                    t.PublicId == id &&
                     t.ClubId == clubId.Value);
 
             if (team == null)
@@ -350,11 +361,11 @@ namespace SportSphere.Controllers
             // Check whether this team has any tournament history.
             bool hasApplications =
                 await _context.TournamentTeamApplications
-                    .AnyAsync(a => a.TeamId == id);
+                    .AnyAsync(a => a.TeamId == team.Id);
 
             bool hasRegisteredTournaments =
                 await _context.TournamentTeams
-                    .AnyAsync(tt => tt.TeamId == id);
+                    .AnyAsync(tt => tt.TeamId == team.Id);
 
             bool categoriesAreLocked =
                 hasApplications || hasRegisteredTournaments;

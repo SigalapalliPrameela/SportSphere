@@ -31,7 +31,7 @@ namespace SportSphere.Controllers
             var assignment = await _context.ClubManagers
                 .FirstOrDefaultAsync(cm =>
                     cm.UserId == userId &&
-                    cm.IsActive);
+                    cm.IsActive && cm.DeactivatedOnUtc == null);
 
             return assignment?.ClubId;
         }
@@ -184,8 +184,11 @@ namespace SportSphere.Controllers
 
         // GET: Players/Edit/1
         [Authorize(Roles = "ClubManager")]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(Guid id)
         {
+            if (id == Guid.Empty)
+                return NotFound();
+
             var clubId = await GetCurrentManagerClubIdAsync();
 
             if (clubId == null)
@@ -193,7 +196,7 @@ namespace SportSphere.Controllers
 
             var player = await _context.Players
                 .FirstOrDefaultAsync(p =>
-                    p.Id == id &&
+                    p.PublicId == id &&
                     p.ClubId == clubId.Value);
 
             if (player == null)
@@ -202,6 +205,7 @@ namespace SportSphere.Controllers
             var viewModel = new PlayerFormViewModel
             {
                 Id = player.Id,
+                PublicId = player.PublicId,
                 Name = player.Name,
                 DateOfBirth = player.DateOfBirth,
                 GenderCategory = player.Gender,
@@ -224,11 +228,11 @@ namespace SportSphere.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "ClubManager")]
         public async Task<IActionResult> Edit(
-            int id,
+            Guid id,
             PlayerFormViewModel viewModel)
         {
             // Ensure the URL ID and submitted form ID match.
-            if (id != viewModel.Id)
+            if (id == Guid.Empty || id != viewModel.PublicId)
                 return NotFound();
 
             var clubId = await GetCurrentManagerClubIdAsync();
@@ -239,7 +243,7 @@ namespace SportSphere.Controllers
             // Only retrieve a player belonging to this manager's club.
             var player = await _context.Players
                 .FirstOrDefaultAsync(p =>
-                    p.Id == id &&
+                    p.PublicId == id &&
                     p.ClubId == clubId.Value);
 
             if (player == null)
@@ -297,7 +301,7 @@ namespace SportSphere.Controllers
             // with the player's current active team.
             bool hasGenderConflict = await _context.TeamPlayers
                 .AnyAsync(tp =>
-                    tp.PlayerId == id &&
+                    tp.PlayerId == player.Id &&
                     tp.LeftOn == null &&
                     tp.Team.GenderCategory != GenderCategory.Unspecified &&
                     tp.Team.GenderCategory != viewModel.GenderCategory);
@@ -313,7 +317,7 @@ namespace SportSphere.Controllers
             // with the player's current active team.
             bool hasSportConflict = await _context.TeamPlayers
                 .AnyAsync(tp =>
-                    tp.PlayerId == id &&
+                    tp.PlayerId == player.Id &&
                     tp.LeftOn == null &&
                     tp.Team.SportId != viewModel.SportId);
 
@@ -332,7 +336,7 @@ namespace SportSphere.Controllers
             {
                 var activeTeamCategories = await _context.TeamPlayers
                     .Where(tp =>
-                        tp.PlayerId == id &&
+                        tp.PlayerId == player.Id &&
                         tp.LeftOn == null)
                     .Select(tp => new
                     {
@@ -403,8 +407,10 @@ namespace SportSphere.Controllers
 
         // GET: Players/Delete/1
         [Authorize(Roles = "ClubManager")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(Guid id)
         {
+            if (id == Guid.Empty)
+                return NotFound();
             var clubId = await GetCurrentManagerClubIdAsync();
 
             if (clubId == null)
@@ -413,7 +419,7 @@ namespace SportSphere.Controllers
             var player = await _context.Players
                 .Include(p => p.Sport)
                 .FirstOrDefaultAsync(p =>
-                    p.Id == id &&
+                    p.PublicId == id &&
                     p.ClubId == clubId.Value);
 
             if (player == null)
@@ -426,8 +432,11 @@ namespace SportSphere.Controllers
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "ClubManager")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
+            if (id == Guid.Empty)
+                return NotFound();
+
             var clubId = await GetCurrentManagerClubIdAsync();
 
             if (clubId == null)
@@ -436,7 +445,7 @@ namespace SportSphere.Controllers
             var player = await _context.Players
                 .Include(p => p.Sport)
                 .FirstOrDefaultAsync(p =>
-                    p.Id == id &&
+                    p.PublicId == id &&
                     p.ClubId == clubId.Value);
 
             if (player == null)
@@ -444,7 +453,7 @@ namespace SportSphere.Controllers
 
             // Preserve historical team membership records.
             var hasMembershipHistory = await _context.TeamPlayers
-                .AnyAsync(tp => tp.PlayerId == id);
+                .AnyAsync(tp => tp.PlayerId == player.Id);
 
             if (hasMembershipHistory)
             {
@@ -456,6 +465,9 @@ namespace SportSphere.Controllers
 
             _context.Players.Remove(player);
             await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+    "Player successfully deleted.";
 
             return RedirectToAction(nameof(MyClubPlayers));
         }

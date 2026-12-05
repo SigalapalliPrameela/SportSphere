@@ -55,7 +55,7 @@ else
                                                                                            </td>
                         <td>
                             <a asp-action="Edit"
-                               asp-route-id="@player.Id"
+                               asp-route-id="@player.PublicId"
                                class="btn btn-sm btn-warning">
                                 Edit
                             </a>
@@ -63,20 +63,20 @@ else
                             {
                                 <a asp-controller="TeamPlayers"
                                    asp-action="Transfer"
-                                   asp-route-playerId="@player.Id"
+                                   asp-route-playerPublicId="@player.PublicId"
                                    class="btn btn-sm btn-info">
                                     Transfer
                                 </a>
 
                                 <a asp-controller="TeamPlayers"
                                    asp-action="Release"
-                                   asp-route-playerId="@player.Id"
+                                   asp-route-playerPublicId="@player.PublicId"
                                    class="btn btn-sm btn-outline-danger">
                                     Release
                                 </a>
                             }
                             <a asp-action="Delete"
-                               asp-route-id="@player.Id"
+                               asp-route-id="@player.PublicId"
                                class="btn btn-sm btn-danger">
                                 Delete
                             </a>

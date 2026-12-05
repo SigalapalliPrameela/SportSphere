@@ -306,8 +306,10 @@ namespace SportSphere.Controllers
         // GET: TeamPlayers/Transfer/5
         [HttpGet]
         [Authorize(Roles = "ClubManager")]
-        public async Task<IActionResult> Transfer(int playerId)
+        public async Task<IActionResult> Transfer(Guid playerPublicId)
         {
+            if (playerPublicId == Guid.Empty)
+                return NotFound();
             var clubId = await _clubManagerAccess
                 .GetActiveClubIdAsync(User);
 
@@ -318,7 +320,7 @@ namespace SportSphere.Controllers
                 .Include(tp => tp.Player)
                 .Include(tp => tp.Team)
                 .FirstOrDefaultAsync(tp =>
-                    tp.PlayerId == playerId &&
+                    tp.Player.PublicId == playerPublicId &&
                     tp.LeftOn == null &&
                     tp.Player.ClubId == clubId.Value &&
                     tp.Team.ClubId == clubId.Value);
@@ -329,7 +331,7 @@ namespace SportSphere.Controllers
             var viewModel = new TransferPlayerViewModel
             {
                 PlayerId = membership.PlayerId,
-
+                PlayerPublicId = membership.Player.PublicId,
                 PlayerName = membership.Player.Name,
                 CurrentTeamName = membership.Team.Name,
                 JoinedOn = DateTime.Today
@@ -349,9 +351,11 @@ namespace SportSphere.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "ClubManager")]
         public async Task<IActionResult> Transfer(
-            int playerId,
+            Guid playerPublicId,
             TransferPlayerViewModel viewModel)
         {
+            if (playerPublicId == Guid.Empty)
+                return NotFound();
             var clubId = await _clubManagerAccess
                 .GetActiveClubIdAsync(User);
 
@@ -364,7 +368,7 @@ namespace SportSphere.Controllers
                 .Include(tp => tp.Player)
                 .Include(tp => tp.Team)
                 .FirstOrDefaultAsync(tp =>
-                    tp.PlayerId == playerId &&
+                    tp.Player.PublicId == playerPublicId &&
                     tp.LeftOn == null &&
                     tp.Player.ClubId == clubId.Value &&
                     tp.Team.ClubId == clubId.Value);
@@ -495,7 +499,8 @@ namespace SportSphere.Controllers
             }
 
             // Prepare the display properties again when validation fails.
-            viewModel.PlayerId = playerId;
+            viewModel.PlayerId = currentMembership.PlayerId;
+            viewModel.PlayerPublicId = currentMembership.Player.PublicId;
             viewModel.PlayerName = currentMembership.Player.Name;
             viewModel.CurrentTeamName = currentMembership.Team.Name;
 
@@ -557,31 +562,7 @@ namespace SportSphere.Controllers
         }
 
 
-        // GET: TeamPlayers/Release/5
-        [HttpGet]
-        [Authorize(Roles = "ClubManager")]
-        public async Task<IActionResult> Release(int playerId)
-        {
-            var clubId = await _clubManagerAccess
-                .GetActiveClubIdAsync(User);
-
-            if (clubId == null)
-                return Forbid();
-
-            var membership = await _context.TeamPlayers
-                .Include(tp => tp.Player)
-                .Include(tp => tp.Team)
-                .FirstOrDefaultAsync(tp =>
-                    tp.PlayerId == playerId &&
-                    tp.LeftOn == null &&
-                    tp.Player.ClubId == clubId.Value &&
-                    tp.Team.ClubId == clubId.Value);
-
-            if (membership == null)
-                return NotFound();
-
-            return View(membership);
-        }
+        
 
         [HttpGet]
         [AllowAnonymous]
@@ -620,12 +601,13 @@ namespace SportSphere.Controllers
             return View(memberships);
         }
 
-        // POST: TeamPlayers/Release/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        // GET: TeamPlayers/Release/5
+        [HttpGet]
         [Authorize(Roles = "ClubManager")]
-        public async Task<IActionResult> Release(int playerId , [FromForm] string? confirmation)
+        public async Task<IActionResult> Release(Guid playerPublicId)
         {
+            if (playerPublicId == Guid.Empty)
+                return NotFound();
             var clubId = await _clubManagerAccess
                 .GetActiveClubIdAsync(User);
 
@@ -636,7 +618,36 @@ namespace SportSphere.Controllers
                 .Include(tp => tp.Player)
                 .Include(tp => tp.Team)
                 .FirstOrDefaultAsync(tp =>
-                    tp.PlayerId == playerId &&
+                    tp.Player.PublicId == playerPublicId &&
+                    tp.LeftOn == null &&
+                    tp.Player.ClubId == clubId.Value &&
+                    tp.Team.ClubId == clubId.Value);
+
+            if (membership == null)
+                return NotFound();
+
+            return View(membership);
+        }
+
+        // POST: TeamPlayers/Release/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ClubManager")]
+        public async Task<IActionResult> Release(Guid playerPublicId , [FromForm] string? confirmation)
+        {
+            if (playerPublicId == Guid.Empty)
+                return NotFound();
+            var clubId = await _clubManagerAccess
+                .GetActiveClubIdAsync(User);
+
+            if (clubId == null)
+                return Forbid();
+
+            var membership = await _context.TeamPlayers
+                .Include(tp => tp.Player)
+                .Include(tp => tp.Team)
+                .FirstOrDefaultAsync(tp =>
+                    tp.Player.PublicId == playerPublicId &&
                     tp.LeftOn == null &&
                     tp.Player.ClubId == clubId.Value &&
                     tp.Team.ClubId == clubId.Value);

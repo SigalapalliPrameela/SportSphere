@@ -1,12 +1,15 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
-
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace SportSphere.ViewModels
 {
     public class MatchFormViewModel : IValidatableObject
     {
+        [BindNever]
         public int Id { get; set; }
+
+        public Guid PublicId { get; set; }
 
         [Required(ErrorMessage = "Please select a tournament.")]
         public int? TournamentId { get; set; }

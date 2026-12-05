@@ -1,13 +1,18 @@
 ﻿
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace SportSphere.ViewModels
 {
     public class TransferPlayerViewModel
     {
-
+        [BindNever]
         public int PlayerId { get; set; }
+
+        [BindNever]
+        public Guid PlayerPublicId { get; set; }
         public string PlayerName { get; set; } = string.Empty;
 
         public string CurrentTeamName { get; set; } = string.Empty;

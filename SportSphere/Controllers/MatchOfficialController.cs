@@ -148,61 +148,98 @@ namespace SportSphere.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RecordFootballEvent(
+            Guid id,
             FootballEventInputModel model)
         {
+            if (id == Guid.Empty || model.MatchId <= 0)
+                return NotFound();
+
+            var match = await _context.Matches
+                .FirstOrDefaultAsync(m =>
+                    m.PublicId == id &&
+                    m.Id == model.MatchId);
+
+            if (match == null)
+                return NotFound();
+            var officialUserId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(officialUserId))
+                return Forbid();
+
+            if (model.MatchId <= 0)
+                return RedirectToAction(nameof(MyAssignedMatches));
+
+            // Get the public GUID for the browser redirect.
+            var matchPublicId = await _context.Matches
+                .Where(m => m.Id == model.MatchId)
+                .Select(m => (Guid?)m.PublicId)
+                .FirstOrDefaultAsync();
+
+            if (matchPublicId == null || matchPublicId == Guid.Empty)
+                return NotFound();
+
+            // Verify that this official is assigned to this match.
+            var hasActiveAssignment =
+                await _context.MatchOfficialAssignments.AnyAsync(a =>
+                    a.MatchId == model.MatchId &&
+                    a.OfficialUserId == officialUserId &&
+                    a.DeactivatedOnUtc == null);
+
+            if (!hasActiveAssignment)
+                return Forbid();
+
             if (!ModelState.IsValid)
             {
                 TempData["Error"] =
                     "Please provide valid event information.";
 
-                if (model.MatchId > 0)
-                {
-                    return RedirectToAction(
-                        nameof(FootballScoring),
-                        new { matchId = model.MatchId });
-                }
-
-                return RedirectToAction(nameof(MyAssignedMatches));
-            }
-
-            var officialUserId = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
-
-            if (string.IsNullOrWhiteSpace(officialUserId))
-            {
-                return Forbid();
+                return RedirectToAction(
+                    nameof(FootballScoring),
+                    new { id = match.PublicId });
             }
 
             var result = await _footballScoringService.RecordEventAsync(
                 model, officialUserId);
 
             if (result.Success)
-            {
                 TempData["Success"] = result.Message;
-            }
             else
-            {
                 TempData["Error"] = result.Message;
-            }
 
             return RedirectToAction(
                 nameof(FootballScoring),
-                new { matchId = model.MatchId });
+                new { id = match.PublicId });
         }
 
 
+
+
         [HttpGet]
-        public async Task<IActionResult> FootballScoring(int matchId)
+        public async Task<IActionResult> FootballScoring(Guid id)
         {
+            if (id == Guid.Empty)
+                return NotFound();
+
             var officialUserId = User.FindFirstValue(
-                System.Security.Claims.ClaimTypes.NameIdentifier);
+                ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrWhiteSpace(officialUserId))
-            {
                 return Forbid();
-            }
 
-            // Verify active match assignment.
+            var match = await _context.Matches
+                .AsNoTracking()
+                .Include(m => m.Tournament)
+                    .ThenInclude(t => t.Sport)
+                .Include(m => m.TeamA)
+                .Include(m => m.TeamB)
+                .FirstOrDefaultAsync(m => m.PublicId == id);
+
+            if (match == null)
+                return NotFound();
+
+            var matchId = match.Id;
+
             var hasActiveAssignment =
                 await _context.MatchOfficialAssignments.AnyAsync(a =>
                     a.MatchId == matchId &&
@@ -210,25 +247,8 @@ namespace SportSphere.Controllers
                     a.DeactivatedOnUtc == null);
 
             if (!hasActiveAssignment)
-            {
                 return Forbid();
-            }
 
-            // Load match details.
-            var match = await _context.Matches
-                .AsNoTracking()
-                .Include(m => m.Tournament)
-                    .ThenInclude(t => t.Sport)
-                .Include(m => m.TeamA)
-                .Include(m => m.TeamB)
-                .FirstOrDefaultAsync(m => m.Id == matchId);
-
-            if (match == null)
-            {
-                return NotFound();
-            }
-
-            // Only football matches are supported here.
             if (!string.Equals(
                 match.Tournament.Sport.NormalizedName,
                 "FOOTBALL",
@@ -243,7 +263,6 @@ namespace SportSphere.Controllers
                 return BadRequest("This match cannot currently be scored.");
             }
 
-            // Load active players belonging to the two match teams.
             var players = await _context.TeamPlayers
                 .AsNoTracking()
                 .Where(tp =>
@@ -258,7 +277,6 @@ namespace SportSphere.Controllers
                 })
                 .ToListAsync();
 
-            // Retrieve valid football scoring events for this match.
             var scoringEvents = await _context.FootballEventDetails
                 .AsNoTracking()
                 .Where(d =>
@@ -272,7 +290,6 @@ namespace SportSphere.Controllers
                 })
                 .ToListAsync();
 
-            // Calculate Team A's goals.
             int teamAScore = scoringEvents.Count(e =>
                 (e.EventType == MatchEventType.Goal &&
                  e.TeamId == match.TeamAId)
@@ -280,7 +297,6 @@ namespace SportSphere.Controllers
                 (e.EventType == MatchEventType.OwnGoal &&
                  e.BeneficiaryTeamId == match.TeamAId));
 
-            // Calculate Team B's goals.
             int teamBScore = scoringEvents.Count(e =>
                 (e.EventType == MatchEventType.Goal &&
                  e.TeamId == match.TeamBId)
@@ -288,8 +304,6 @@ namespace SportSphere.Controllers
                 (e.EventType == MatchEventType.OwnGoal &&
                  e.BeneficiaryTeamId == match.TeamBId));
 
-
-            // Retrieve recorded football events for the timeline.
             var timelineEvents = await _context.FootballEventDetails
                 .AsNoTracking()
                 .Where(d =>
@@ -299,25 +313,16 @@ namespace SportSphere.Controllers
                 {
                     EventId = d.MatchEvent.Id,
                     EventType = d.MatchEvent.EventType,
-
                     TeamName = d.Team.Name,
-
                     PlayerName = d.Player != null
-                        ? d.Player.Name
-                        : null,
-
+                        ? d.Player.Name : null,
                     OutgoingPlayerName = d.OutgoingPlayer != null
-                        ? d.OutgoingPlayer.Name
-                        : null,
-
+                        ? d.OutgoingPlayer.Name : null,
                     IncomingPlayerName = d.IncomingPlayer != null
-                        ? d.IncomingPlayer.Name
-                        : null,
-
+                        ? d.IncomingPlayer.Name : null,
                     d.Period,
                     d.PeriodMinute,
                     d.AddedTimeMinute,
-
                     RecordedAtUtc = d.MatchEvent.RecordedAtUtc
                 })
                 .OrderBy(d => d.Period)
@@ -325,12 +330,10 @@ namespace SportSphere.Controllers
                 .ThenBy(d => d.RecordedAtUtc)
                 .ToListAsync();
 
-            // Convert database records into timeline ViewModels.
             var timeline = timelineEvents.Select(e =>
                 new FootballEventTimelineItemViewModel
                 {
                     EventId = e.EventId,
-
                     EventName = e.EventType switch
                     {
                         MatchEventType.Goal => "Goal",
@@ -340,27 +343,22 @@ namespace SportSphere.Controllers
                         MatchEventType.Substitution => "Substitution",
                         _ => "Football Event"
                     },
-
                     TeamName = e.TeamName,
-
                     PlayerName = e.EventType == MatchEventType.Substitution
                         ? $"{e.OutgoingPlayerName} → {e.IncomingPlayerName}"
                         : e.PlayerName ?? "Unknown Player",
-
                     EventTime =
                         $"{e.Period} · {e.PeriodMinute}" +
                         (e.AddedTimeMinute.HasValue
                             ? $"+{e.AddedTimeMinute.Value}"
                             : "") + "'",
-
                     RecordedAtUtc = e.RecordedAtUtc
                 }).ToList();
 
-
-            // Prepare scoring page data.
             var viewModel = new FootballScoringViewModel
             {
                 MatchId = match.Id,
+                PublicId = match.PublicId,
                 TournamentName = match.Tournament.Name,
                 TeamAName = match.TeamA.Name,
                 TeamBName = match.TeamB.Name,
@@ -370,7 +368,6 @@ namespace SportSphere.Controllers
                 Venue = match.Venue,
                 Status = match.Status,
                 Timeline = timeline,
-
                 Teams = new List<SelectListItem>
         {
             new SelectListItem
@@ -384,7 +381,6 @@ namespace SportSphere.Controllers
                 Text = match.TeamB.Name
             }
         },
-
                 Players = players
             };
 
@@ -392,28 +388,35 @@ namespace SportSphere.Controllers
         }
 
 
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> StartMatch(int matchId)
+        public async Task<IActionResult> StartMatch(Guid id)
         {
             var officialUserId =
                 User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrWhiteSpace(officialUserId))
-            {
                 return Forbid();
-            }
 
-            if (matchId <= 0)
-            {
-                return BadRequest();
-            }
+            if (id == Guid.Empty)
+                return NotFound();
 
             await using var transaction =
                 await _context.Database.BeginTransactionAsync(
                     IsolationLevel.Serializable);
 
-            // Verify that this official is actively assigned to the match.
+            var match = await _context.Matches
+                .Include(m => m.Tournament)
+                    .ThenInclude(t => t.Sport)
+                .FirstOrDefaultAsync(m => m.PublicId == id);
+
+            if (match == null)
+                return NotFound();
+
+            var matchId = match.Id;
+
             var hasActiveAssignment =
                 await _context.MatchOfficialAssignments.AnyAsync(a =>
                     a.MatchId == matchId &&
@@ -421,22 +424,8 @@ namespace SportSphere.Controllers
                     a.DeactivatedOnUtc == null);
 
             if (!hasActiveAssignment)
-            {
                 return Forbid();
-            }
 
-            // Load the match and its sport.
-            var match = await _context.Matches
-                .Include(m => m.Tournament)
-                    .ThenInclude(t => t.Sport)
-                .FirstOrDefaultAsync(m => m.Id == matchId);
-
-            if (match == null)
-            {
-                return NotFound();
-            }
-
-            // Currently, our live scoring implementation supports Football.
             if (!string.Equals(
                 match.Tournament.Sport.NormalizedName,
                 "FOOTBALL",
@@ -446,7 +435,6 @@ namespace SportSphere.Controllers
                     "Live scoring is currently supported only for Football.");
             }
 
-            // A match can only be started once.
             if (match.Status != MatchStatus.Scheduled)
             {
                 TempData["Error"] =
@@ -455,7 +443,6 @@ namespace SportSphere.Controllers
                 return RedirectToAction(nameof(MyAssignedMatches));
             }
 
-            // Retrieve the existing scorecard, if one exists.
             var scorecard = await _context.MatchScores
                 .SingleOrDefaultAsync(ms => ms.MatchId == matchId);
 
@@ -469,12 +456,11 @@ namespace SportSphere.Controllers
                 return RedirectToAction(nameof(MyAssignedMatches));
             }
 
-            // Create one scorecard for this match.
             if (scorecard == null)
             {
                 scorecard = new MatchScore
                 {
-                    MatchId = match.Id,
+                    MatchId = matchId,
                     ResultType = MatchResultType.Pending,
                     LastUpdatedOnUtc = DateTime.UtcNow
                 };
@@ -482,11 +468,9 @@ namespace SportSphere.Controllers
                 _context.MatchScores.Add(scorecard);
             }
 
-            // Change the match status.
             match.Status = MatchStatus.InProgress;
 
             await _context.SaveChangesAsync();
-
             await transaction.CommitAsync();
 
             TempData["Success"] =
@@ -494,29 +478,34 @@ namespace SportSphere.Controllers
 
             return RedirectToAction(
                 nameof(FootballScoring),
-                new { matchId = match.Id });
+                new { id = match.PublicId });
         }
+
+
 
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CompleteMatch(int matchId)
+        public async Task<IActionResult> CompleteMatch(Guid id)
         {
             var officialUserId =
                 User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrWhiteSpace(officialUserId))
-            {
                 return Forbid();
-            }
 
-            if (matchId <= 0)
-            {
-                return BadRequest();
-            }
+            if (id == Guid.Empty)
+                return NotFound();
 
-            // The service independently verifies assignment,
-            // match status and result-finalization rules.
+            var match = await _context.Matches
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.PublicId == id);
+
+            if (match == null)
+                return NotFound();
+
+            var matchId = match.Id;
+
             var result = await _footballScoringService.FinalizeMatchAsync(
                 matchId,
                 officialUserId);
@@ -525,19 +514,19 @@ namespace SportSphere.Controllers
             {
                 TempData["Success"] = result.Message;
 
-                // Send the official to the public match details page.
                 return RedirectToAction(
                     "Details",
                     "Matches",
-                    new { id = matchId });
+                    new { id = match.PublicId });
             }
 
             TempData["Error"] = result.Message;
 
             return RedirectToAction(
                 nameof(FootballScoring),
-                new { matchId });
+                new { id = match.PublicId });
         }
+
 
 
 

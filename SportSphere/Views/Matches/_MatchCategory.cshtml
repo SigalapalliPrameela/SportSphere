@@ -114,7 +114,7 @@
                                 @if (match.Status != MatchStatus.Cancelled)
                                 {
                                     <a asp-action="Details"
-                                       asp-route-id="@match.Id"
+                                       asp-route-id="@match.PublicId"
                                        class="btn btn-outline-primary btn-sm">
                                         View Match
                                     </a>
@@ -127,13 +127,13 @@
                                     @if (match.Status == MatchStatus.Scheduled)
                                     {
                                         <a asp-action="Edit"
-                                           asp-route-id="@match.Id"
+                                           asp-route-id="@match.PublicId"
                                            class="btn btn-warning btn-sm mb-1">
                                             Edit
                                         </a>
 
                                         <a asp-action="Delete"
-                                           asp-route-id="@match.Id"
+                                           asp-route-id="@match.PublicId"
                                            class="btn btn-danger btn-sm mb-1">
                                             Cancel
                                         </a>

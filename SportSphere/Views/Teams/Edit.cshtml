@@ -13,9 +13,10 @@
                 </div>
 
                 <div class="card-body">
-                    <form asp-action="Edit" method="post">
+                    <form asp-action="Edit" asp-route-id="@Model.PublicId" method="post">
                         @Html.AntiForgeryToken()
 
+                        <input type="hidden" asp-for="PublicId" />
                         <div asp-validation-summary="ModelOnly"
                              class="text-danger mb-3">
                         </div>

@@ -7,6 +7,7 @@ namespace SportSphere.ViewModels
     {
         public int MatchId { get; set; }
 
+        public Guid PublicId { get; set; }
         public string TournamentName { get; set; } = string.Empty;
 
         public string TeamAName { get; set; } = string.Empty;

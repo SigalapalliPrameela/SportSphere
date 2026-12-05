@@ -5,13 +5,14 @@
     ViewData["Title"] = "Club Details";  // here we are setting page title to Club Details
 }
 
-<h1>Club Details</h1>
+<h2>Club Details</h2>
 
 <div>
-    <h3>@Model.Name</h3> <!-- here Model represents individual club received by Details action-->
+    <h4>@Model.Name</h4> <!-- here Model represents individual club received by Details action-->
 
-    <p><strong>Club ID:</strong> @Model.Id</p>
-    @string.Join(", ", Model.ClubSports.Select(cs => cs.Sport.Name))    
+    @* <p><strong>Club ID:</strong> @Model.Id</p> *@
+    <p><strong>Sports Supported by Club:</strong>@string.Join(", ", Model.ClubSports.Select(cs => cs.Sport.Name)) </p>
+       
     <p><strong>City:</strong> @Model.City</p>
     <p><strong>Founded Year:</strong> @Model.FoundedYear</p>
 </div>
