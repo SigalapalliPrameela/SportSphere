@@ -1,8 +1,257 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "SportSphere";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+    .home-page {
+        background: #f6f8fc;
+        padding-bottom: 40px;
+    }
+
+    .hero {
+        background: linear-gradient(120deg, #101d38, #173d70);
+        color: white;
+        border-radius: 22px;
+        padding: 75px 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-content {
+        max-width: 760px;
+        margin: auto;
+    }
+
+    .hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 800;
+        letter-spacing: -1.5px;
+    }
+
+    .hero p {
+        color: #d5dfef;
+        font-size: 1.1rem;
+        line-height: 1.8;
+    }
+
+    .hero-accent {
+        color: #65a8ff;
+    }
+
+    .section-title {
+        font-weight: 750;
+        color: #172b4d;
+        letter-spacing: -.5px;
+    }
+
+    .feature-card {
+        background: white;
+        border: 1px solid #e9edf4;
+        border-radius: 16px;
+        padding: 28px 23px;
+        height: 100%;
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(20, 45, 80, .09);
+        }
+
+    .feature-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: #edf4ff;
+        color: #2468c9;
+        font-size: 25px;
+        margin-bottom: 20px;
+    }
+
+    .feature-card h5 {
+        font-weight: 700;
+        color: #172b4d;
+    }
+
+    .feature-card p {
+        color: #68778d;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .about-section {
+        max-width: 780px;
+        margin: auto;
+    }
+
+    .closing-section {
+        background: #eaf2ff;
+        border-radius: 18px;
+        padding: 40px 25px;
+    }
+
+    .btn-sport {
+        background: #347fe5;
+        color: white;
+        border-radius: 9px;
+        padding: 12px 25px;
+        font-weight: 600;
+        border: none;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+        .btn-sport:hover {
+            background: #2466c4;
+            color: white;
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="home-page">
+
+    <div class="container pt-4">
+
+        <!-- Hero -->
+        <section class="hero text-center mb-5">
+            <div class="hero-content">
+
+                <span class="badge rounded-pill bg-primary px-3 py-2 mb-4">
+                    SPORTS MANAGEMENT PLATFORM
+                </span>
+
+                <h1>
+                    Welcome to <span class="hero-accent">SportSphere</span>
+                </h1>
+
+                <p class="mt-3 mb-4">
+                    One platform to manage clubs, players, teams and tournaments.
+                    Organize matches, empower officials and experience live scoring
+                    in a connected sports environment.
+                </p>
+
+                <a href="#features" class="btn btn-sport">
+                    Explore Features
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- About -->
+        <section class="about-section text-center mb-5">
+            <h2 class="section-title mb-3">Bringing Sports Together</h2>
+
+            <p class="text-secondary fs-6" style="line-height: 1.9;">
+                SportSphere simplifies sports administration through a
+                centralized platform. It connects administrators, club
+                managers, players and match officials to make sports
+                organization more efficient and accessible.
+            </p>
+        </section>
+
+        <!-- Features -->
+        <section id="features" class="mb-5">
+
+            <div class="text-center mb-4">
+                <h2 class="section-title">Everything You Need</h2>
+                <p class="text-secondary">
+                    Powerful tools for managing every part of the game.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h5>Club Management</h5>
+                        <p>
+                            Manage sports clubs, their details and
+                            supported sports from one place.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <h5>Players & Teams</h5>
+                        <p>
+                            Maintain player profiles, build teams and
+                            manage team memberships.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <h5>Tournaments</h5>
+                        <p>
+                            Organize tournaments, manage registrations
+                            and track tournament progress.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-calendar2-event"></i>
+                        </div>
+                        <h5>Match Scheduling</h5>
+                        <p>
+                            Schedule matches and manage match officials
+                            and match information.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-broadcast"></i>
+                        </div>
+                        <h5>Live Scoring</h5>
+                        <p>
+                            Record football match events and follow
+                            live score updates.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-person-lock"></i>
+                        </div>
+                        <h5>Secure Access</h5>
+                        <p>
+                            Role-based access for administrators,
+                            club managers, players and officials.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Closing -->
+        <section class="closing-section text-center">
+            <h2 class="section-title mb-2">Every Game. Better Managed.</h2>
+            <p class="text-secondary mb-0">
+                SportSphere — bringing the sports community together.
+            </p>
+        </section>
+
+    </div>
 </div>

@@ -53,7 +53,8 @@
                     <!--this is the tag helper speicifically anchor tag helper -->
                     <a asp-controller="Clubs"    
                        asp-action="Details"
-                       asp-route-id="@club.PublicId">
+                       asp-route-id="@club.PublicId"
+                       class="btn btn-sm btn-primary">
                         View Details
                     </a>
                 
@@ -61,13 +62,15 @@
                     {
                         <a asp-controller="Clubs"
                            asp-action="Edit"
-                           asp-route-id="@club.PublicId">
+                           asp-route-id="@club.PublicId" 
+                          class="btn btn-sm btn-warning">
                             Edit
                         </a>
 
                         <a asp-controller="Clubs"
                            asp-action="Delete"
-                           asp-route-id="@club.PublicId">
+                           asp-route-id="@club.PublicId"
+                           class="btn btn-sm btn-danger">
                             Delete
                         </a>
                     }
