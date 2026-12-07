@@ -167,6 +167,7 @@
         }
 
 
+
     <!-- Football Event Timeline -->
     @if (isFootball)
     {
@@ -178,57 +179,54 @@
 
             <div class="card-body">
 
-                @if (Model.Timeline.Any())
-                {
-                    <div class="list-group list-group-flush">
+                <div class="list-group list-group-flush"
+                     id="matchTimeline">
 
-                        @foreach (var item in Model.Timeline)
-                        {
-                            <div class="list-group-item px-0">
+                    @foreach (var item in Model.Timeline)
+                    {
+                        <div class="list-group-item px-0">
 
-                                <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center">
 
-                                    <div>
-                                        <strong>@item.EventName</strong>
+                                <div>
+                                    <strong>@item.EventName</strong>
 
-                                        <div class="text-muted small">
-                                            @item.PlayerName
-                                        </div>
-
-                                        <div class="text-muted small">
-                                            @item.TeamName
-                                        </div>
+                                    <div class="text-muted small">
+                                        @item.PlayerName
                                     </div>
 
-                                    <span class="badge bg-secondary">
-                                        @item.EventTime
-                                    </span>
-
+                                    <div class="text-muted small">
+                                        @item.TeamName
+                                    </div>
                                 </div>
 
-                            </div>
-                        }
+                                <span class="badge bg-secondary">
+                                    @item.EventTime
+                                </span>
 
-                    </div>
-                }
-                else
-                {
-                    <p class="text-muted mb-0">
-                        No events have been recorded yet.
-                    </p>
-                }
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+                <p class="text-muted mb-0 @(Model.Timeline.Any() ? "d-none" : "")"
+                   id="noTimelineEvents">
+                    No events have been recorded yet.
+                </p>
 
             </div>
         </div>
     }
+
 
 </div>
 
 @if (Model.SportName == "Football" ||
      Model.SportName == "FOOTBALL")
 {
-    @if (Model.Status == MatchStatus.Scheduled ||
-             Model.Status == MatchStatus.InProgress)
+    @if (Model.Status == MatchStatus.InProgress)
     {
         @section Scripts {
             <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
@@ -257,6 +255,73 @@
 
                     console.log("Live score updated:", data);
                 });
+
+                // Listen for new football events and update the timeline.
+                matchScoringConnection.on("ReceiveMatchEvent", function (data) {
+
+                    if (!data || !data.eventId) {
+                        return;
+                    }
+
+                    const timeline = document.getElementById("matchTimeline");
+
+                    if (!timeline) {
+                        return;
+                    }
+
+                    // Prevent duplicate events from appearing.
+                    const alreadyExists = Array.from(timeline.children)
+                        .some(item =>
+                            item.dataset.eventId === String(data.eventId)
+                        );
+
+                    if (alreadyExists) {
+                        return;
+                    }
+
+                    // Create the timeline item.
+                    const item = document.createElement("div");
+                    item.className = "list-group-item px-0";
+                    item.dataset.eventId = data.eventId;
+
+                    const row = document.createElement("div");
+                    row.className = "d-flex justify-content-between align-items-center";
+
+                    const details = document.createElement("div");
+
+                    const eventName = document.createElement("strong");
+                    eventName.textContent = data.eventName ?? "Match Event";
+
+                    const playerName = document.createElement("div");
+                    playerName.className = "text-muted small";
+                    playerName.textContent = data.playerName ?? "Unknown Player";
+
+                    const teamName = document.createElement("div");
+                    teamName.className = "text-muted small";
+                    teamName.textContent = data.teamName ?? "";
+
+                    const eventTime = document.createElement("span");
+                    eventTime.className = "badge bg-secondary";
+                    eventTime.textContent = data.eventTime ?? "";
+
+                    // Assemble the timeline item.
+                    details.append(eventName, playerName, teamName);
+                    row.append(details, eventTime);
+                    item.append(row);
+
+                    // Add the new event at the end of the timeline.
+                    timeline.append(item);
+
+                    // Hide the empty-state message.
+                    const emptyMessage = document.getElementById("noTimelineEvents");
+
+                    if (emptyMessage) {
+                        emptyMessage.classList.add("d-none");
+                    }
+
+                    console.log("New match event received:", data);
+                });
+
 
                 // Connect and join this match's SignalR group.
                 async function connectToMatch() {

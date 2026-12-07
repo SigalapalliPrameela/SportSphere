@@ -6,6 +6,7 @@ using SportSphere.Models;
 using SportSphere.ViewModels;
 using Microsoft.AspNetCore.SignalR;
 using SportSphere.Hubs;
+using SportSphere.Services;
 
 namespace SportSphere.Services
 {
@@ -15,16 +16,20 @@ namespace SportSphere.Services
         private readonly IFootballEventValidationService _validationService;
         private readonly IHubContext<MatchScoringHub> _hubContext;
         private readonly ILogger<FootballScoringService> _logger;
+        private readonly TournamentLifecycleService _tournamentLifecycleService;
         public FootballScoringService(
             SportSphereContext context,
             IFootballEventValidationService validationService,
             IHubContext<MatchScoringHub> hubContext,
-            ILogger<FootballScoringService> logger)
+            ILogger<FootballScoringService> logger,
+            TournamentLifecycleService tournamentLifecycleService)
         {
             _context = context;
             _validationService = validationService;
             _hubContext = hubContext;
             _logger = logger;
+            _tournamentLifecycleService = tournamentLifecycleService;
+
         }
 
 
@@ -188,6 +193,69 @@ namespace SportSphere.Services
                     _logger.LogError(
                         ex,
                         "Event {EventId} was saved, but live score broadcasting failed for match {MatchId}.",
+                        matchEvent.Id,
+                        model.MatchId);
+                }
+
+                // 10. Broadcast the newly recorded event to update the timeline.
+                try
+                {
+                    var eventDetails = await _context.FootballEventDetails
+                        .AsNoTracking()
+                        .Where(d => d.MatchEventId == matchEvent.Id)
+                        .Select(d => new
+                        {
+                            EventId = d.MatchEvent.Id,
+                            EventType = d.MatchEvent.EventType,
+                            TeamName = d.Team.Name,
+
+                            PlayerName = d.MatchEvent.EventType ==
+                                         MatchEventType.Substitution
+                                ? $"{d.OutgoingPlayer!.Name} → {d.IncomingPlayer!.Name}"
+                                : d.Player != null
+                                    ? d.Player.Name
+                                    : "Unknown Player",
+
+                            d.Period,
+                            d.PeriodMinute,
+                            d.AddedTimeMinute
+                        })
+                        .SingleAsync();
+
+                    var eventName = eventDetails.EventType switch
+                    {
+                        MatchEventType.Goal => "Goal",
+                        MatchEventType.OwnGoal => "Own Goal",
+                        MatchEventType.YellowCard => "Yellow Card",
+                        MatchEventType.RedCard => "Red Card",
+                        MatchEventType.Substitution => "Substitution",
+                        _ => "Match Event"
+                    };
+
+                    var eventTime = $"{eventDetails.Period} · " +
+                                    $"{eventDetails.PeriodMinute}'" +
+                                    (eventDetails.AddedTimeMinute.HasValue
+                                        ? $"+{eventDetails.AddedTimeMinute}"
+                                        : string.Empty);
+
+                    await _hubContext.Clients
+                        .Group($"Match_{model.MatchId}")
+                        .SendAsync(
+                            "ReceiveMatchEvent",
+                            new
+                            {
+                                EventId = eventDetails.EventId,
+                                EventName = eventName,
+                                TeamName = eventDetails.TeamName,
+                                PlayerName = eventDetails.PlayerName,
+                                EventTime = eventTime
+                            });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Event {EventId} was saved, but timeline broadcasting failed for match {MatchId}.",
                         matchEvent.Id,
                         model.MatchId);
                 }
@@ -362,6 +430,23 @@ namespace SportSphere.Services
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
+
+                // Check whether the tournament can now be completed.
+                // Match finalization has already committed successfully.
+                // A tournament lifecycle failure must not undo that success.
+                try
+                {
+                    await _tournamentLifecycleService.TryCompleteTournamentAsync(
+                        match.TournamentId);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Match {MatchId} was finalized, but tournament {TournamentId} completion check failed.",
+                        matchId,
+                        match.TournamentId);
+                }
 
                 // 10. Notify connected viewers after the database commit.
                 try

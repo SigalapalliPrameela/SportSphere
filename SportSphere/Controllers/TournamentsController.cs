@@ -174,9 +174,10 @@ namespace SportSphere.Controllers
 
             // 3. At least one match must be scheduled and not already finished.
             bool hasUpcomingMatch = await _context.Matches
-                .AnyAsync(m =>
-                    m.TournamentId == tournament.Id &&
-                    m.EndDateTime > DateTime.Now);
+     .AnyAsync(m =>
+         m.TournamentId == tournament.Id &&
+         m.Status == MatchStatus.Scheduled &&
+         m.StartDateTime > DateTime.Now);
 
             if (!hasUpcomingMatch)
             {

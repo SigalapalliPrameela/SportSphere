@@ -7,6 +7,7 @@ using SportSphere.Models;
 using SportSphere.ViewModels;
 using System.Text.RegularExpressions;
 using Match = SportSphere.Models.Match;
+using SportSphere.Services;
 
 namespace SportSphere.Controllers
 {
@@ -14,11 +15,15 @@ namespace SportSphere.Controllers
     public class MatchesController : Controller
     {
         private readonly SportSphereContext _context;
-
+        private readonly TournamentLifecycleService _tournamentLifecycleService;
+        private readonly ILogger<MatchesController> _logger;
         //constructor
-        public MatchesController(SportSphereContext context)
+        public MatchesController(SportSphereContext context, TournamentLifecycleService tournamentLifecycleService
+, ILogger<MatchesController> logger            )
         {
             _context = context;
+            _tournamentLifecycleService = tournamentLifecycleService;
+            _logger = logger;
         }
 
         //helper methods
@@ -296,6 +301,15 @@ namespace SportSphere.Controllers
             if (match == null)
             {
                 return NotFound();
+            }
+
+            // Scheduled matches are not available for public viewing yet.
+            if (match.Status == MatchStatus.Scheduled)
+            {
+                TempData["ErrorMessage"] =
+                    "This match has not started yet. Please check back when it goes live.";
+
+                return RedirectToAction(nameof(Index));
             }
 
             // Prepare the details ViewModel.
@@ -657,6 +671,26 @@ namespace SportSphere.Controllers
             match.Status = MatchStatus.Cancelled;
 
             await _context.SaveChangesAsync();
+
+            // Check whether the tournament can now be completed.
+            // Check tournament completion independently.
+            // Cancellation has already been saved successfully.
+            try
+            {
+                await _tournamentLifecycleService.TryCompleteTournamentAsync(
+                    match.TournamentId);
+            }
+            catch (Exception ex)
+            {
+                // Do not report cancellation as failed because of
+                // a separate tournament lifecycle update failure.
+                // Add an ILogger dependency if not already available.
+                _logger.LogError(
+        ex,
+        "Match {MatchId} was cancelled, but tournament {TournamentId} completion check failed.",
+        match.Id,
+        match.TournamentId);
+            }
 
             TempData["SuccessMessage"] =
                 "Match cancelled successfully.";

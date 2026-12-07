@@ -31,8 +31,8 @@ namespace SportSphere.Hubs
                 .AsNoTracking()
                 .AnyAsync(m =>
                     m.Id == matchId &&
-                    (m.Status == MatchStatus.Scheduled ||
-                     m.Status == MatchStatus.InProgress));
+                    m.Status == MatchStatus.InProgress);
+
 
             if (!canWatchMatch)
             {

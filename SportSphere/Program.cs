@@ -58,6 +58,9 @@ builder.Services.AddScoped<
     IFootballScoringService,
     FootballScoringService>();
 
+
+builder.Services.AddScoped<TournamentLifecycleService>();
+builder.Services.AddHostedService<TournamentCompletionBackgroundService>();
 // Register MVC services
 builder.Services.AddControllersWithViews();
 

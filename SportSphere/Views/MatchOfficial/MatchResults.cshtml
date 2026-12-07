@@ -7,9 +7,9 @@
 <div class="container mt-4">
 
     <div class="mb-4">
-        <h2>Completed Matches</h2>
+        <h2 class="fw-bold">Match Results</h2>
         <p class="text-muted">
-            View matches that you have been assigned to officiate and that are marked as completed.
+            View the final results of matches you have officiated.
         </p>
     </div>
 
@@ -21,7 +21,7 @@
     }
     else
     {
-        <div class="card shadow-sm">
+        <div class="card shadow-sm border-0">
             <div class="card-body table-responsive">
 
                 <table class="table table-hover align-middle">
@@ -29,11 +29,13 @@
                     <thead class="table-light">
                         <tr>
                             <th>Tournament</th>
-                            <th>Team A</th>
-                            <th>Team B</th>
+                            <th>Teams</th>
+                            <th>Final Score</th>
+                            <th>Result</th>
                             <th>Match Date</th>
                             <th>Venue</th>
-                            <th>Status</th>
+                            <th>Finalized On</th>
+                            <th>Details</th>
                         </tr>
                     </thead>
 
@@ -42,18 +44,80 @@
                         {
                             var match = item.Match;
 
+                            string resultText = item.ResultType switch
+                            {
+                                MatchResultType.TeamAWin => $"{match.TeamA.Name} won",
+                                MatchResultType.TeamBWin => $"{match.TeamB.Name} won",
+                                MatchResultType.Draw => "Draw",
+                                MatchResultType.Tie => "Tie",
+                                MatchResultType.NoResult => "No Result",
+                                MatchResultType.Abandoned => "Abandoned",
+                                _ => "Result unavailable"
+                            };
+
                             <tr>
-                                <td>@match.Tournament.Name</td>
-                                <td>@match.TeamA.Name</td>
-                                <td>@match.TeamB.Name</td>
+                                <td>
+                                    <strong>@match.Tournament.Name</strong>
+                                </td>
+
+                                <td>
+                                    <div>@match.TeamA.Name</div>
+                                    <div class="text-muted small">vs</div>
+                                    <div>@match.TeamB.Name</div>
+                                </td>
+
+                                <td>
+                                    @if (item.TeamAScore.HasValue &&
+                                                                item.TeamBScore.HasValue)
+                                    {
+                                        <span class="fw-bold fs-5">
+                                            @item.TeamAScore - @item.TeamBScore
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not available</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-success">
+                                        @resultText
+                                    </span>
+
+                                    @if (!string.IsNullOrWhiteSpace(item.ResultSummary))
+                                    {
+                                        <div class="small text-muted mt-1">
+                                            @item.ResultSummary
+                                        </div>
+                                    }
+                                </td>
+
                                 <td>
                                     @match.StartDateTime.ToString("dd MMM yyyy, hh:mm tt")
                                 </td>
+
                                 <td>@match.Venue</td>
+
                                 <td>
-                                    <span class="badge bg-success">
-                                        Completed
-                                    </span>
+                                    @if (item.FinalizedOnUtc.HasValue)
+                                    {
+                                        @item.FinalizedOnUtc.Value.ToString(
+                                        "dd MMM yyyy, hh:mm tt")
+                            <div class="small text-muted">UTC</div>
+                                                        }
+                                    else
+                                    {
+                                        <span class="text-muted">Unavailable</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-controller="Matches"
+                                       asp-action="Details"
+                                       asp-route-id="@match.PublicId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View Details
+                                    </a>
                                 </td>
                             </tr>
                         }
@@ -65,10 +129,11 @@
         </div>
     }
 
-    <div class="mt-3">
+    <div class="mt-4">
         <a asp-controller="Dashboard"
            asp-action="MatchOfficialDashboard"
            class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
             Back to Dashboard
         </a>
     </div>

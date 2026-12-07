@@ -111,13 +111,35 @@
                             </td>
 
                             <td>
-                                @if (match.Status != MatchStatus.Cancelled)
+                                @switch (match.Status)
                                 {
-                                    <a asp-action="Details"
-                                       asp-route-id="@match.PublicId"
-                                       class="btn btn-outline-primary btn-sm">
-                                        View Match
-                                    </a>
+                                    case MatchStatus.Scheduled:
+                                        <button class="btn btn-secondary btn-sm" disabled>
+                                            Not Started
+                                        </button>
+                                        break;
+
+                                    case MatchStatus.InProgress:
+                                        <a asp-action="Details"
+                                           asp-route-id="@match.PublicId"
+                                           class="btn btn-success btn-sm">
+                                            <i class="bi bi-broadcast"></i> Watch Live
+                                        </a>
+                                        break;
+
+                                    case MatchStatus.Completed:
+                                        <a asp-action="Details"
+                                           asp-route-id="@match.PublicId"
+                                           class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-trophy"></i> View Result
+                                        </a>
+                                        break;
+
+                                    case MatchStatus.Cancelled:
+                                        <span class="badge bg-danger">
+                                            Match Cancelled
+                                        </span>
+                                        break;
                                 }
                             </td>
 

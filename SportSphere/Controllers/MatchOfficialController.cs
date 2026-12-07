@@ -105,6 +105,7 @@ namespace SportSphere.Controllers
         }
 
 
+
         [HttpGet]
         public async Task<IActionResult> MatchResults()
         {
@@ -112,9 +113,7 @@ namespace SportSphere.Controllers
                 User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrWhiteSpace(officialUserId))
-            {
                 return Forbid();
-            }
 
             var assignments = await _context.MatchOfficialAssignments
                 .AsNoTracking()
@@ -124,24 +123,89 @@ namespace SportSphere.Controllers
                     a.Match.Status == MatchStatus.Completed)
                 .Include(a => a.Match)
                     .ThenInclude(m => m.Tournament)
+                        .ThenInclude(t => t.Sport)
                 .Include(a => a.Match)
                     .ThenInclude(m => m.TeamA)
                 .Include(a => a.Match)
                     .ThenInclude(m => m.TeamB)
-                .Include(a => a.OfficialUser)
+                .Include(a => a.Match)
+                    .ThenInclude(m => m.MatchScore)
                 .OrderByDescending(a => a.Match.StartDateTime)
                 .ToListAsync();
 
-            var matches = assignments.Select(a =>
-                new MatchListViewModel
-                {
-                    Match = a.Match,
-                    AssignedOfficialEmail = a.OfficialUser.Email
-                })
+            var matchIds = assignments
+                .Select(a => a.Match.Id)
                 .ToList();
+
+            // Retrieve all non-voided football scoring events.
+            var footballEvents = await _context.FootballEventDetails
+                .AsNoTracking()
+                .Where(d =>
+                    matchIds.Contains(d.MatchEvent.MatchId) &&
+                    !d.MatchEvent.IsVoided)
+                .Select(d => new
+                {
+                    MatchId = d.MatchEvent.MatchId,
+                    EventType = d.MatchEvent.EventType,
+                    d.TeamId,
+                    d.BeneficiaryTeamId
+                })
+                .ToListAsync();
+
+            var matches = assignments.Select(a =>
+            {
+                var match = a.Match;
+                var scorecard = match.MatchScore;
+
+                var viewModel = new MatchListViewModel
+                {
+                    Match = match
+                };
+
+                // Display result information only after finalization.
+                if (scorecard?.FinalizedOnUtc.HasValue == true)
+                {
+                    viewModel.ResultType = scorecard.ResultType;
+                    viewModel.ResultSummary = scorecard.ResultSummary;
+                    viewModel.FinalizedOnUtc = scorecard.FinalizedOnUtc;
+
+                    if (scorecard.WinnerTeamId == match.TeamAId)
+                    {
+                        viewModel.WinnerTeamName = match.TeamA.Name;
+                    }
+                    else if (scorecard.WinnerTeamId == match.TeamBId)
+                    {
+                        viewModel.WinnerTeamName = match.TeamB.Name;
+                    }
+                }
+
+                // Calculate football scores using non-voided events.
+                if (match.Tournament.Sport.NormalizedName == "FOOTBALL")
+                {
+                    var matchEvents = footballEvents
+                        .Where(e => e.MatchId == match.Id);
+
+                    viewModel.TeamAScore = matchEvents.Count(e =>
+                        (e.EventType == MatchEventType.Goal &&
+                         e.TeamId == match.TeamAId)
+                        ||
+                        (e.EventType == MatchEventType.OwnGoal &&
+                         e.BeneficiaryTeamId == match.TeamAId));
+
+                    viewModel.TeamBScore = matchEvents.Count(e =>
+                        (e.EventType == MatchEventType.Goal &&
+                         e.TeamId == match.TeamBId)
+                        ||
+                        (e.EventType == MatchEventType.OwnGoal &&
+                         e.BeneficiaryTeamId == match.TeamBId));
+                }
+
+                return viewModel;
+            }).ToList();
 
             return View(matches);
         }
+
 
         // POST: MatchOfficial/RecordFootballEvent
 
@@ -390,6 +454,7 @@ namespace SportSphere.Controllers
 
 
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> StartMatch(Guid id)
@@ -425,6 +490,15 @@ namespace SportSphere.Controllers
 
             if (!hasActiveAssignment)
                 return Forbid();
+
+            // NEW: The Admin must start the tournament first.
+            if (match.Tournament.Status != TournamentStatus.InProgress)
+            {
+                TempData["Error"] =
+                    "The tournament has not been started by the Admin yet. You can start this match only after the tournament is In Progress.";
+
+                return RedirectToAction(nameof(MyAssignedMatches));
+            }
 
             if (!string.Equals(
                 match.Tournament.Sport.NormalizedName,
