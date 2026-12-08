@@ -135,6 +135,12 @@ namespace SportSphere.Services
                             errors.Add(
                                 "The selected scorer does not belong to this team's active roster.");
                         }
+                        else if (await IsPlayerDismissedAsync(
+                                     model.MatchId, model.TeamId, model.PlayerId.Value))
+                        {
+                            errors.Add(
+                                "A dismissed player cannot participate in further match events.");
+                        }
 
                         if (model.AssistPlayerId.HasValue)
                         {
@@ -149,6 +155,13 @@ namespace SportSphere.Services
                             {
                                 errors.Add(
                                     "The assist player does not belong to this team's active roster.");
+                            }
+                            else if (await IsPlayerDismissedAsync(
+                                         model.MatchId, model.TeamId,
+                                         model.AssistPlayerId.Value))
+                            {
+                                errors.Add(
+                                    "A dismissed player cannot participate in further match events.");
                             }
                         }
 
@@ -174,6 +187,12 @@ namespace SportSphere.Services
                         {
                             errors.Add(
                                 "The selected player does not belong to this team's active roster.");
+                        }
+                        else if (await IsPlayerDismissedAsync(
+                                     model.MatchId, model.TeamId, model.PlayerId.Value))
+                        {
+                            errors.Add(
+                                "A dismissed player cannot participate in further match events.");
                         }
 
                         if (model.BeneficiaryTeamId != opposingTeamId)
@@ -205,6 +224,21 @@ namespace SportSphere.Services
                         {
                             errors.Add(
                                 "The selected player does not belong to this team's active roster.");
+                        }
+                        else
+                        {
+                            var playerId = model.PlayerId.Value;
+                            var alreadyDismissed = await IsPlayerDismissedAsync(
+                                model.MatchId, model.TeamId, playerId);
+
+                            if (alreadyDismissed)
+                            {
+                                errors.Add(
+                                    "This player has already been dismissed and cannot receive another card.");
+                            }
+                            // A second yellow is accepted. Once it is saved,
+                            // IsPlayerDismissedAsync will treat the player as dismissed.
+                            // A third card is rejected by the alreadyDismissed check above.
                         }
 
                         if (model.AssistPlayerId.HasValue ||
@@ -253,6 +287,21 @@ namespace SportSphere.Services
                             errors.Add(
                                 "Both substitution players must belong to the selected team's active roster.");
                         }
+                        else
+                        {
+                            var outgoingDismissed = await IsPlayerDismissedAsync(
+                                model.MatchId, model.TeamId,
+                                model.OutgoingPlayerId.Value);
+                            var incomingDismissed = await IsPlayerDismissedAsync(
+                                model.MatchId, model.TeamId,
+                                model.IncomingPlayerId.Value);
+
+                            if (outgoingDismissed || incomingDismissed)
+                            {
+                                errors.Add(
+                                    "A dismissed player cannot take part in a substitution.");
+                            }
+                        }
 
                         if (model.PlayerId.HasValue ||
                             model.AssistPlayerId.HasValue ||
@@ -277,6 +326,40 @@ namespace SportSphere.Services
                 tp.TeamId == teamId &&
                 tp.PlayerId == playerId &&
                 tp.LeftOn == null);
+        }
+
+        private async Task<int> CountNonVoidedYellowCardsAsync(
+            int matchId,
+            int teamId,
+            int playerId)
+        {
+            return await _context.FootballEventDetails
+                .CountAsync(d =>
+                    d.MatchEvent.MatchId == matchId &&
+                    !d.MatchEvent.IsVoided &&
+                    d.MatchEvent.EventType == MatchEventType.YellowCard &&
+                    d.TeamId == teamId &&
+                    d.PlayerId == playerId);
+        }
+
+        private async Task<bool> IsPlayerDismissedAsync(
+            int matchId,
+            int teamId,
+            int playerId)
+        {
+            var hasDirectRedCard = await _context.FootballEventDetails
+                .AnyAsync(d =>
+                    d.MatchEvent.MatchId == matchId &&
+                    !d.MatchEvent.IsVoided &&
+                    d.MatchEvent.EventType == MatchEventType.RedCard &&
+                    d.TeamId == teamId &&
+                    d.PlayerId == playerId);
+
+            if (hasDirectRedCard)
+                return true;
+
+            return await CountNonVoidedYellowCardsAsync(
+                matchId, teamId, playerId) >= 2;
         }
     }
 }

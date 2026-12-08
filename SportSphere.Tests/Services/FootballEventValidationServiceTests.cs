@@ -213,6 +213,192 @@ public class FootballEventValidationServiceTests
         Assert.That(errors, Is.Not.Empty);
     }
 
+
+    [Test]
+    public async Task ValidateAsync_FirstYellowCard_ReturnsNoErrors()
+    {
+        var model = CreateCardModel(MatchEventType.YellowCard);
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_SecondYellowCard_ReturnsNoErrors()
+    {
+        await RecordCardAsync(MatchEventType.YellowCard);
+        var model = CreateCardModel(MatchEventType.YellowCard);
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Empty,
+            "The second yellow must be recorded; it causes dismissal after being saved.");
+    }
+
+    [Test]
+    public async Task ValidateAsync_ThirdYellowCard_ReturnsError()
+    {
+        await RecordCardAsync(MatchEventType.YellowCard);
+        await RecordCardAsync(MatchEventType.YellowCard);
+        var model = CreateCardModel(MatchEventType.YellowCard);
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Not.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_PlayerDismissedBySecondYellowCannotScoreGoal()
+    {
+        await RecordCardAsync(MatchEventType.YellowCard);
+        await RecordCardAsync(MatchEventType.YellowCard);
+        var model = CreateGoalModel();
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Not.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_DirectRedCard_ReturnsNoErrors()
+    {
+        var model = CreateCardModel(MatchEventType.RedCard);
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_RedCardAfterOneYellow_ReturnsNoErrors()
+    {
+        await RecordCardAsync(MatchEventType.YellowCard);
+        var model = CreateCardModel(MatchEventType.RedCard);
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_RedCardAfterTwoYellows_ReturnsError()
+    {
+        await RecordCardAsync(MatchEventType.YellowCard);
+        await RecordCardAsync(MatchEventType.YellowCard);
+        var model = CreateCardModel(MatchEventType.RedCard);
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Not.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_DismissedPlayerCannotScoreGoal()
+    {
+        await RecordCardAsync(MatchEventType.RedCard);
+        var model = CreateGoalModel();
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Not.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_VoidedRedCardDoesNotDismissPlayer()
+    {
+        await RecordCardAsync(MatchEventType.RedCard, isVoided: true);
+        var model = CreateGoalModel();
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Empty);
+    }
+
+    [Test]
+    public async Task ValidateAsync_DismissedPlayerCannotBeSubstituted()
+    {
+        var secondPlayer = new Player
+        {
+            Name = "Substitute Player",
+            Age = 21,
+            SportId = await _context.Sports
+                .Where(s => s.NormalizedName == "FOOTBALL")
+                .Select(s => s.Id)
+                .FirstAsync(),
+            ClubId = (await _context.Teams
+                .Where(t => t.Id == TestTeamAId)
+                .Select(t => t.ClubId)
+                .FirstAsync()),
+            City = "Hyderabad"
+        };
+        _context.Players.Add(secondPlayer);
+        await _context.SaveChangesAsync();
+        _context.TeamPlayers.Add(new TeamPlayer
+        {
+            TeamId = TestTeamAId,
+            PlayerId = secondPlayer.Id,
+            JoinedOn = DateTime.UtcNow.Date
+        });
+        await _context.SaveChangesAsync();
+
+        await RecordCardAsync(MatchEventType.RedCard);
+
+        var model = new FootballEventInputModel
+        {
+            MatchId = TestMatchId,
+            EventType = MatchEventType.Substitution,
+            TeamId = TestTeamAId,
+            OutgoingPlayerId = TestPlayerId,
+            IncomingPlayerId = secondPlayer.Id,
+            Period = FootballPeriod.SecondHalf,
+            PeriodMinute = 10
+        };
+
+        var errors = await _service.ValidateAsync(model);
+
+        Assert.That(errors, Is.Not.Empty);
+    }
+
+    private FootballEventInputModel CreateCardModel(MatchEventType eventType)
+    {
+        return new FootballEventInputModel
+        {
+            MatchId = TestMatchId,
+            EventType = eventType,
+            TeamId = TestTeamAId,
+            PlayerId = TestPlayerId,
+            Period = FootballPeriod.FirstHalf,
+            PeriodMinute = 20
+        };
+    }
+
+    private async Task RecordCardAsync(
+        MatchEventType eventType,
+        bool isVoided = false)
+    {
+        var matchEvent = new MatchEvent
+        {
+            MatchId = TestMatchId,
+            EventType = eventType,
+            RecordedByOfficialUserId = "test-official",
+            IsVoided = isVoided
+        };
+
+        _context.MatchEvents.Add(matchEvent);
+        await _context.SaveChangesAsync();
+
+        _context.FootballEventDetails.Add(new FootballEventDetail
+        {
+            MatchEventId = matchEvent.Id,
+            TeamId = TestTeamAId,
+            PlayerId = TestPlayerId,
+            Period = FootballPeriod.FirstHalf,
+            PeriodMinute = 10
+        });
+        await _context.SaveChangesAsync();
+    }
+
     private FootballEventInputModel CreateGoalModel()
     {
         return new FootballEventInputModel

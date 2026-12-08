@@ -1,5 +1,4 @@
-﻿
-@model IEnumerable<SportSphere.Models.Team>
+﻿@model IEnumerable<SportSphere.Models.Team>
 
 @{
     ViewData["Title"] = "Teams";
@@ -13,6 +12,8 @@
         </p>
     </div>
 
+
+
     @if (User.IsInRole("ClubManager"))
     {
         <a asp-action="Create" class="btn btn-primary">
@@ -20,6 +21,22 @@
         </a>
     }
 </div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
 
 @if (!Model.Any())
 {
@@ -53,17 +70,53 @@ else
                         <td>@team.ClubSport.Club.Name</td>
                         <td>@team.ClubSport.Sport.Name</td>
                         <td>
-                            @(team.IsActive ? "Active" : "Inactive")
+                            @if (team.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
                         </td>
 
                         @if (User.IsInRole("ClubManager"))
                         {
                             <td>
-                                <a asp-action="Edit"
-                                   asp-route-id="@team.PublicId"
-                                   class="btn btn-sm btn-warning">
-                                    Edit
-                                </a>
+                                @if (team.IsActive)
+                                {
+                                    <a asp-action="Edit"
+                                       asp-route-id="@team.PublicId"
+                                       class="btn btn-sm btn-warning">
+                                        Edit
+                                    </a>
+
+                                    <form asp-action="Deactivate"
+                                          asp-route-id="@team.PublicId"
+                                          method="post"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Are you sure you want to deactivate this team?');">
+                                            Deactivate
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Reactivate"
+                                          asp-route-id="@team.PublicId"
+                                          method="post"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-sm btn-success"
+                                                onclick="return confirm('Are you sure you want to reactivate this team?');">
+                                            Reactivate
+                                        </button>
+                                    </form>
+                                }
                             </td>
                         }
                     </tr>

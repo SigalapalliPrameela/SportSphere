@@ -65,7 +65,7 @@ namespace SportSphere.Controllers
             var selectedPlayer = await _context.Players
                 .Where(p =>
                     p.Id == viewModel.PlayerId &&
-                    p.ClubId == clubId.Value)
+                    p.ClubId == clubId.Value && p.IsActive)
                 .Select(p => new
                 {
                     p.Id,
@@ -677,7 +677,7 @@ namespace SportSphere.Controllers
         {
             // Only players belonging to this club.
             viewModel.AvailablePlayers = await _context.Players
-                .Where(p => p.ClubId == clubId)
+                .Where(p => p.ClubId == clubId && p.IsActive)
                 .OrderBy(p => p.Name)
                 .Select(p => new SelectListItem
                 {

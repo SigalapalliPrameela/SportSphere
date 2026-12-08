@@ -473,6 +473,93 @@ namespace SportSphere.Controllers
         }
 
 
+
+        // POST: Players/Deactivate/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ClubManager")]
+        public async Task<IActionResult> Deactivate(Guid id)
+        {
+            if (id == Guid.Empty)
+                return NotFound();
+
+            var clubId = await GetCurrentManagerClubIdAsync();
+
+            if (clubId == null)
+                return Forbid();
+
+            var player = await _context.Players.FirstOrDefaultAsync(p =>
+                p.PublicId == id &&
+                p.ClubId == clubId.Value);
+
+            if (player == null)
+                return NotFound();
+
+            if (!player.IsActive)
+            {
+                TempData["ErrorMessage"] = "Player is already inactive.";
+                return RedirectToAction(nameof(MyClubPlayers));
+            }
+            var hasActiveMatch = await _context.TeamPlayers.AnyAsync(tp =>
+    tp.PlayerId == player.Id &&
+    tp.LeftOn == null &&
+    _context.Matches.Any(m =>
+        (m.TeamAId == tp.TeamId || m.TeamBId == tp.TeamId) &&
+        (m.Status == MatchStatus.Scheduled ||
+         m.Status == MatchStatus.InProgress)));
+
+            if (hasActiveMatch)
+            {
+                TempData["ErrorMessage"] =
+                    "This player cannot be deactivated because their team is assigned to a scheduled or in-progress match.";
+
+                return RedirectToAction(nameof(MyClubPlayers));
+            }
+
+            player.IsActive = false;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Player deactivated successfully.";
+
+            return RedirectToAction(nameof(MyClubPlayers));
+        }
+
+        // POST: Players/Reactivate/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ClubManager")]
+        public async Task<IActionResult> Reactivate(Guid id)
+        {
+            if (id == Guid.Empty)
+                return NotFound();
+
+            var clubId = await GetCurrentManagerClubIdAsync();
+
+            if (clubId == null)
+                return Forbid();
+
+            var player = await _context.Players.FirstOrDefaultAsync(p =>
+                p.PublicId == id &&
+                p.ClubId == clubId.Value);
+
+            if (player == null)
+                return NotFound();
+
+            if (player.IsActive)
+            {
+                TempData["ErrorMessage"] = "Player is already active.";
+                return RedirectToAction(nameof(MyClubPlayers));
+            }
+
+            player.IsActive = true;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Player reactivated successfully.";
+
+            return RedirectToAction(nameof(MyClubPlayers));
+        }
+
+
         private void PopulateGenderCategories(PlayerFormViewModel viewModel)
         {
             viewModel.AvailableGenderCategories =

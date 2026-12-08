@@ -20,6 +20,8 @@ namespace SportSphere.Models
         [DataType(DataType.Date)]
         public DateTime? DateOfBirth { get; set; }
 
+
+        public bool IsActive { get; set; } = true;
         public GenderCategory Gender { get; set; }
             = GenderCategory.Unspecified;
 

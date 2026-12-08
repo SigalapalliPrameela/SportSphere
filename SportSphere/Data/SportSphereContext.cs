@@ -529,8 +529,10 @@ namespace SportSphere.Data
                 if (Database.IsSqlite())
                 {
                     entity.Property(e => e.RowVersion)
-                        .IsConcurrencyToken();
-                }
+                         .IsConcurrencyToken()
+                         .ValueGeneratedNever();
+                
+            }
                 else
                 {
                     entity.Property(e => e.RowVersion)

@@ -404,6 +404,88 @@ namespace SportSphere.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // POST: Teams/Deactivate/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ClubManager")]
+        public async Task<IActionResult> Deactivate(Guid id)
+        {
+            if (id == Guid.Empty)
+                return NotFound();
+
+            var clubId = await _clubManagerAccess.GetActiveClubIdAsync(User);
+
+            if (clubId == null)
+                return Forbid();
+
+            var team = await _context.Teams.FirstOrDefaultAsync(t =>
+                t.PublicId == id &&
+                t.ClubId == clubId.Value);
+
+            if (team == null)
+                return NotFound();
+
+            var hasActiveMatch = await _context.Matches.AnyAsync(m =>
+    (m.TeamAId == team.Id || m.TeamBId == team.Id) &&
+    (m.Status == MatchStatus.Scheduled ||
+     m.Status == MatchStatus.InProgress));
+
+            if (hasActiveMatch)
+            {
+                TempData["ErrorMessage"] =
+                    "This team cannot be deactivated because it is assigned to a scheduled or in-progress match.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            if (!team.IsActive)
+            {
+                TempData["ErrorMessage"] = "Team is already inactive.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            team.IsActive = false;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Team deactivated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Teams/Reactivate/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ClubManager")]
+        public async Task<IActionResult> Reactivate(Guid id)
+        {
+            if (id == Guid.Empty)
+                return NotFound();
+
+            var clubId = await _clubManagerAccess.GetActiveClubIdAsync(User);
+
+            if (clubId == null)
+                return Forbid();
+
+            var team = await _context.Teams.FirstOrDefaultAsync(t =>
+                t.PublicId == id &&
+                t.ClubId == clubId.Value);
+
+            if (team == null)
+                return NotFound();
+
+            if (team.IsActive)
+            {
+                TempData["ErrorMessage"] = "Team is already active.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            team.IsActive = true;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Team reactivated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
 
     }
 }

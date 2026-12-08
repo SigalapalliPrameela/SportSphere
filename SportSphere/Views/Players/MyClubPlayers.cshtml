@@ -7,17 +7,28 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h1>My Club Players</h1>
-        <p class="text-muted">
-            Manage players registered under your club.
-        </p>
+        <p class="text-muted">Manage players registered under your club.</p>
     </div>
 
-    <a asp-controller="Players"
-       asp-action="Create"
-       class="btn btn-primary">
+    <a asp-controller="Players" asp-action="Create" class="btn btn-primary">
         <i class="bi bi-person-plus"></i> Register New Player
     </a>
 </div>
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
 
 @if (!Model.Any())
 {
@@ -37,6 +48,7 @@ else
                     <th>Sport</th>
                     <th>City</th>
                     <th>Current Team</th>
+                    <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -50,41 +62,67 @@ else
                         <td>@player.Sport.Name</td>
                         <td>@player.City</td>
                         <td>
-                            @(player.TeamPlayers
-                                                .FirstOrDefault()?.Team.Name ?? "Not Assigned")
-                                                                                           </td>
+                            @(player.TeamPlayers.FirstOrDefault()?.Team.Name ?? "Not Assigned")
+                        </td>
                         <td>
-                            <a asp-action="Edit"
-                               asp-route-id="@player.PublicId"
-                               class="btn btn-sm btn-warning">
-                                Edit
-                            </a>
-                    @if (player.TeamPlayers.Any())
+                            @if (player.IsActive)
                             {
-                                <a asp-controller="TeamPlayers"
-                                   asp-action="Transfer"
-                                   asp-route-playerPublicId="@player.PublicId"
-                                   class="btn btn-sm btn-info">
-                                    Transfer
-                                </a>
-
-                                <a asp-controller="TeamPlayers"
-                                   asp-action="Release"
-                                   asp-route-playerPublicId="@player.PublicId"
-                                   class="btn btn-sm btn-outline-danger">
-                                    Release
-                                </a>
+                                <span class="badge bg-success">Active</span>
                             }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            @if (player.IsActive)
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@player.PublicId"
+                                   class="btn btn-sm btn-warning">Edit</a>
+
+                                @if (player.TeamPlayers.Any())
+                                {
+                                    <a asp-controller="TeamPlayers"
+                                       asp-action="Transfer"
+                                       asp-route-playerPublicId="@player.PublicId"
+                                       class="btn btn-sm btn-info">Transfer</a>
+
+                                    <a asp-controller="TeamPlayers"
+                                       asp-action="Release"
+                                       asp-route-playerPublicId="@player.PublicId"
+                                       class="btn btn-sm btn-outline-danger">Release</a>
+                                }
+
+                                <form asp-action="Deactivate"
+                                      asp-route-id="@player.PublicId"
+                                      method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="btn btn-sm btn-secondary"
+                                            onclick="return confirm('Deactivate this player?')">
+                                        Deactivate
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Reactivate"
+                                      asp-route-id="@player.PublicId"
+                                      method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="btn btn-sm btn-success"
+                                            onclick="return confirm('Reactivate this player?')">
+                                        Reactivate
+                                    </button>
+                                </form>
+                            }
+
                             <a asp-action="Delete"
                                asp-route-id="@player.PublicId"
-                               class="btn btn-sm btn-danger">
-                                Delete
-                            </a>
+                               class="btn btn-sm btn-danger">Delete</a>
                         </td>
-@*                         <td>
-    @(player.TeamPlayers
-        .FirstOrDefault()?.Team.Name ?? "Not Assigned")
-</td> *@
                     </tr>
                 }
             </tbody>
