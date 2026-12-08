@@ -76,18 +76,23 @@ namespace SportSphere.Data
             {
                 entity.ToTable("SportSphere_Clubs");
 
-                entity.Property(c => c.PublicId)
-                      .HasDefaultValueSql("NEWID()");
-
+                if (!Database.IsSqlite())
+                {
+                    entity.Property(c => c.PublicId)
+                          .HasDefaultValueSql("NEWID()");
+                }
                 entity.HasIndex(c => c.PublicId)
                       .IsUnique();
             }); // explicitly naming our table
             modelBuilder.Entity<Player>(entity =>
             {
                 entity.ToTable("SportSphere_Players");
-                entity.Property(p => p.PublicId)
-                        .HasDefaultValueSql("NEWID()");
 
+                if (!Database.IsSqlite())
+                {
+                    entity.Property(p => p.PublicId)
+                            .HasDefaultValueSql("NEWID()");
+                }
                 entity.HasIndex(p => p.PublicId)
                     .IsUnique();
             });
@@ -95,18 +100,23 @@ namespace SportSphere.Data
             {
                 entity.ToTable("SportSphere_Tournaments");
 
-                entity.Property(t => t.PublicId)
-                    .HasDefaultValueSql("NEWID()");
-
+                if (!Database.IsSqlite())
+                {
+                    entity.Property(t => t.PublicId)
+                        .HasDefaultValueSql("NEWID()");
+                }
                 entity.HasIndex(t => t.PublicId)
                     .IsUnique();
             });
             modelBuilder.Entity<Match>(entity =>
             {
                 entity.ToTable("SportSphere_Matches");
-                entity.Property(m => m.PublicId)
-                .HasDefaultValueSql("NEWID()");
 
+                if (!Database.IsSqlite())
+                {
+                    entity.Property(m => m.PublicId)
+                    .HasDefaultValueSql("NEWID()");
+                }
                 entity.HasIndex(m => m.PublicId)
                     .IsUnique();
             });
@@ -170,10 +180,13 @@ namespace SportSphere.Data
 
                 entity.HasKey(t => t.Id);
 
-                // Public GUID used in URLs.
-                entity.Property(t => t.PublicId)
-                    .HasDefaultValueSql("NEWID()");
 
+                // Public GUID used in URLs.
+                if (!Database.IsSqlite())
+                {
+                    entity.Property(t => t.PublicId)
+                        .HasDefaultValueSql("NEWID()");
+                }
                 entity.HasIndex(t => t.PublicId)
                     .IsUnique();
 
@@ -513,8 +526,16 @@ namespace SportSphere.Data
                     .HasConversion<int>();
 
                 // SQL Server rowversion for concurrency.
-                entity.Property(e => e.RowVersion)
-                    .IsRowVersion();
+                if (Database.IsSqlite())
+                {
+                    entity.Property(e => e.RowVersion)
+                        .IsConcurrencyToken();
+                }
+                else
+                {
+                    entity.Property(e => e.RowVersion)
+                        .IsRowVersion();
+                }
 
             });
 

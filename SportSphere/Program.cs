@@ -8,6 +8,7 @@ using SportSphere.Data;
 using SportSphere.Hubs;
 using SportSphere.Models;
 using SportSphere.Services;
+using Microsoft.EntityFrameworkCore.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,8 +61,10 @@ builder.Services.AddScoped<
 
 
 builder.Services.AddScoped<TournamentLifecycleService>();
-builder.Services.AddHostedService<TournamentCompletionBackgroundService>();
-// Register MVC services
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService<TournamentCompletionBackgroundService>();
+}// Register MVC services
 builder.Services.AddControllersWithViews();
 
 // Register ASP.NET Core Identity
@@ -93,8 +96,8 @@ var microsoftClientId =
 var microsoftClientSecret =
     builder.Configuration["Authentication:Microsoft:ClientSecret"];
 
-if (string.IsNullOrWhiteSpace(microsoftClientId) ||
-    string.IsNullOrWhiteSpace(microsoftClientSecret))
+if (!builder.Environment.IsEnvironment("Testing") && (string.IsNullOrWhiteSpace(microsoftClientId) ||
+    string.IsNullOrWhiteSpace(microsoftClientSecret)))
 {
     throw new InvalidOperationException(
         "Microsoft authentication credentials are missing.");
@@ -119,6 +122,15 @@ builder.Services.Configure<OpenIdConnectOptions>(
 );
 
 var app = builder.Build();
+if (app.Environment.IsEnvironment("Testing"))
+{
+    using var scope = app.Services.CreateScope();
+
+    var context = scope.ServiceProvider
+        .GetRequiredService<SportSphereContext>();
+
+    await context.Database.EnsureCreatedAsync();
+}
 
 app.MapHub<TournamentNotificationHub>(
     "/hubs/tournament-notifications");
@@ -211,26 +223,12 @@ using (var scope = app.Services.CreateScope())
 
 
 // One-time initial Admin provisioning
+
+// Initial Admin provisioning with concurrency protection
 if (args.Length == 2 &&
     args[0].Equals("--provision-first-admin",
         StringComparison.OrdinalIgnoreCase))
 {
-    using var scope = app.Services.CreateScope();
-
-    var userManager =
-        scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-
-    // Check whether an Admin already exists
-    var existingAdmins = await userManager.GetUsersInRoleAsync("Admin");
-
-    if (existingAdmins.Count > 0)
-    {
-        Console.WriteLine(
-            "Admin provisioning stopped: an Admin already exists.");
-        return;
-    }
-
-    // Read the target account email supplied at runtime
     var email = args[1].Trim();
 
     if (string.IsNullOrWhiteSpace(email))
@@ -239,36 +237,132 @@ if (args.Length == 2 &&
         return;
     }
 
-    var user = await userManager.FindByEmailAsync(email);
+    using var scope = app.Services.CreateScope();
 
-    if (user == null)
+    var userManager =
+        scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+
+    var context =
+        scope.ServiceProvider.GetRequiredService<SportSphereContext>();
+
+    // Begin a database transaction.
+    await using var transaction =
+        await context.Database.BeginTransactionAsync();
+
+    try
     {
-        Console.WriteLine(
-            "User not found. Register the account before provisioning Admin.");
-        return;
-    }
+        // Acquire an exclusive SQL Server application lock.
+        // Other provisioning commands must wait for this transaction.
+        await using var command =
+            context.Database.GetDbConnection().CreateCommand();
 
-    // Assign the first Admin role
-    var result = await userManager.AddToRoleAsync(user, "Admin");
+        command.Transaction =
+            context.Database.CurrentTransaction!.GetDbTransaction();
 
-    if (result.Succeeded)
-    {
+        command.CommandText = """
+            DECLARE @result int;
+
+            EXEC @result = sys.sp_getapplock
+                @Resource = @resource,
+                @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction',
+                @LockTimeout = 15000;
+
+            SELECT @result;
+            """;
+
+        var resourceParameter = command.CreateParameter();
+        resourceParameter.ParameterName = "@resource";
+        resourceParameter.Value =
+            "SportSphere_FirstAdminProvisioning";
+
+        command.Parameters.Add(resourceParameter);
+
+        var lockResult =
+            Convert.ToInt32(await command.ExecuteScalarAsync());
+
+        // SQL Server returns 0 or 1 when the lock is acquired.
+        // Negative values indicate failure.
+        if (lockResult < 0)
+        {
+            await transaction.RollbackAsync();
+
+            Console.WriteLine(
+                "Admin provisioning stopped: could not acquire the database lock.");
+
+            return;
+        }
+
+        // Check whether an Admin already exists.
+        var existingAdmins =
+            await userManager.GetUsersInRoleAsync("Admin");
+
+        if (existingAdmins.Count > 0)
+        {
+            await transaction.RollbackAsync();
+
+            Console.WriteLine(
+                "Admin provisioning stopped: an Admin already exists.");
+
+            return;
+        }
+
+        // Find the existing account.
+        var user =
+            await userManager.FindByEmailAsync(email);
+
+        if (user == null)
+        {
+            await transaction.RollbackAsync();
+
+            Console.WriteLine(
+                "User not found. Register the account before provisioning Admin.");
+
+            return;
+        }
+
+        // Assign the Admin role.
+        var result =
+            await userManager.AddToRoleAsync(user, "Admin");
+
+        if (!result.Succeeded)
+        {
+            await transaction.RollbackAsync();
+
+            Console.WriteLine(
+                "Admin provisioning failed: " +
+                string.Join(", ",
+                    result.Errors.Select(e => e.Description)));
+
+            return;
+        }
+
+        // Commit the role assignment.
+        await transaction.CommitAsync();
+
         Console.WriteLine(
             $"Initial Admin successfully provisioned for {user.Email}.");
     }
-    else
+    catch (Exception ex)
     {
+        await transaction.RollbackAsync();
+
         Console.WriteLine(
-            "Admin provisioning failed: " +
-            string.Join(", ", result.Errors.Select(e => e.Description)));
+            "An error occurred during Admin provisioning: " +
+            ex.Message);
     }
 
     return;
 }
 
 
+
 // Configure HTTP request pipeline
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsEnvironment("Testing"))
+{
+    app.UseDeveloperExceptionPage();
+}
+else if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
@@ -295,3 +389,5 @@ app.MapControllerRoute(
 ).WithStaticAssets();
 
 app.Run();
+
+public partial class Program { }

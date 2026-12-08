@@ -1,5 +1,5 @@
 ﻿using SportSphere.ViewModels;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
+//using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
 namespace SportSphere.Services
 {
     public interface IFootballEventValidationService

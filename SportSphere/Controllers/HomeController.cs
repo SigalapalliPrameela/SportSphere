@@ -44,8 +44,12 @@ namespace SportSphere.Controllers
                 Response.StatusCode = 403;
                 return View("~/Views/Account/AccessDenied.cshtml");
             }
+            Response.StatusCode = code;
 
-            return View("Error");
+            return View("Error", new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
         }
 
 
