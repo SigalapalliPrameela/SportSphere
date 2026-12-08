@@ -141,6 +141,7 @@ namespace SportSphere.Controllers
         }
 
 
+
         private async Task<Tournament?> ValidateMatchDetailsAsync(
             MatchFormViewModel viewModel)
         {
@@ -169,13 +170,42 @@ namespace SportSphere.Controllers
             // 2. Validate tournament lifecycle.
             ValidateTournamentAllowsMatchScheduling(tournament);
 
-            // 3. Validate Team A registration and sport.
+            // 3. Ensure Team A and Team B are different.
+            if (viewModel.TeamAId.HasValue &&
+                viewModel.TeamBId.HasValue &&
+                viewModel.TeamAId.Value == viewModel.TeamBId.Value)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.TeamBId),
+                    "Team A and Team B must be different teams.");
+            }
+
+            // 4. Load both team registrations in one database query.
+            var selectedTeamIds = new List<int>();
+
+            if (viewModel.TeamAId.HasValue)
+                selectedTeamIds.Add(viewModel.TeamAId.Value);
+
+            if (viewModel.TeamBId.HasValue &&
+                !selectedTeamIds.Contains(viewModel.TeamBId.Value))
+            {
+                selectedTeamIds.Add(viewModel.TeamBId.Value);
+            }
+
+            var registrations = await _context.TournamentTeams
+                .Include(tt => tt.Team)
+                .Where(tt =>
+                    tt.TournamentId == tournament.Id &&
+                    selectedTeamIds.Contains(tt.TeamId))
+                .ToListAsync();
+
+            // 5. Retrieve Team A registration.
+            TournamentTeam? teamARegistration = null;
+
             if (viewModel.TeamAId.HasValue)
             {
-                var teamARegistration = await _context.TournamentTeams
-                    .Include(tt => tt.Team)
-                    .FirstOrDefaultAsync(tt =>
-                        tt.TournamentId == tournament.Id &&
+                teamARegistration = registrations
+                    .FirstOrDefault(tt =>
                         tt.TeamId == viewModel.TeamAId.Value);
 
                 if (teamARegistration == null)
@@ -184,21 +214,40 @@ namespace SportSphere.Controllers
                         nameof(viewModel.TeamAId),
                         "Team A is not registered for this tournament.");
                 }
-                else if (teamARegistration.Team.SportId != tournament.SportId)
+                else
                 {
-                    ModelState.AddModelError(
-                        nameof(viewModel.TeamAId),
-                        "Team A does not belong to the tournament's sport.");
+                    var teamA = teamARegistration.Team;
+
+                    if (!teamA.IsActive)
+                    {
+                        ModelState.AddModelError(
+                            nameof(viewModel.TeamAId),
+                            "Team A is inactive and cannot participate.");
+                    }
+
+                    if (teamA.SportId != tournament.SportId)
+                    {
+                        ModelState.AddModelError(
+                            nameof(viewModel.TeamAId),
+                            "Team A does not belong to the tournament's sport.");
+                    }
+
+                    if (teamARegistration.ClubId != teamA.ClubId)
+                    {
+                        ModelState.AddModelError(
+                            nameof(viewModel.TeamAId),
+                            "Team A registration contains an invalid club association.");
+                    }
                 }
             }
 
-            // 4. Validate Team B registration and sport.
+            // 6. Retrieve Team B registration.
+            TournamentTeam? teamBRegistration = null;
+
             if (viewModel.TeamBId.HasValue)
             {
-                var teamBRegistration = await _context.TournamentTeams
-                    .Include(tt => tt.Team)
-                    .FirstOrDefaultAsync(tt =>
-                        tt.TournamentId == tournament.Id &&
+                teamBRegistration = registrations
+                    .FirstOrDefault(tt =>
                         tt.TeamId == viewModel.TeamBId.Value);
 
                 if (teamBRegistration == null)
@@ -207,15 +256,45 @@ namespace SportSphere.Controllers
                         nameof(viewModel.TeamBId),
                         "Team B is not registered for this tournament.");
                 }
-                else if (teamBRegistration.Team.SportId != tournament.SportId)
+                else
                 {
-                    ModelState.AddModelError(
-                        nameof(viewModel.TeamBId),
-                        "Team B does not belong to the tournament's sport.");
+                    var teamB = teamBRegistration.Team;
+
+                    if (!teamB.IsActive)
+                    {
+                        ModelState.AddModelError(
+                            nameof(viewModel.TeamBId),
+                            "Team B is inactive and cannot participate.");
+                    }
+
+                    if (teamB.SportId != tournament.SportId)
+                    {
+                        ModelState.AddModelError(
+                            nameof(viewModel.TeamBId),
+                            "Team B does not belong to the tournament's sport.");
+                    }
+
+                    if (teamBRegistration.ClubId != teamB.ClubId)
+                    {
+                        ModelState.AddModelError(
+                            nameof(viewModel.TeamBId),
+                            "Team B registration contains an invalid club association.");
+                    }
                 }
             }
 
-            // 5. Validate match dates against tournament dates.
+            // 7. Ensure teams belong to different clubs.
+            if (teamARegistration != null &&
+                teamBRegistration != null &&
+                teamARegistration.Team.ClubId ==
+                teamBRegistration.Team.ClubId)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.TeamBId),
+                    "Teams from the same club cannot play against each other.");
+            }
+
+            // 8. Validate match dates against tournament dates.
             if (viewModel.StartDateTime.HasValue &&
                 viewModel.EndDateTime.HasValue)
             {
@@ -241,6 +320,7 @@ namespace SportSphere.Controllers
 
             return tournament;
         }
+
 
 
         // GET: Matches
